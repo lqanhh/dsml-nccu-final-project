@@ -1,0 +1,54 @@
+---
+title: "Classification"
+format:
+  html:
+    code-fold: true
+    code-summary: "Show code"
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+# Load the shared data (do not re-split)
+df <- readRDS("data/clean/obesity_clean.rds")
+train <- subset(df, set == "train")
+test  <- subset(df, set == "test")
+
+# Shared predictors (same for all models; never use height, weight, bmi, obesity_level)
+f <- ~ gender + age + family_history + high_cal_food + veg_freq + main_meals +
+       snacking + water + calorie_monitor + phys_activity + screen_time +
+       alcohol + transport + smoke
+```
+
+## Goal
+
+*To do: one or two sentences. We classify whether a person is obese (yes/no).*
+
+## Logistic regression
+
+*To do: fit `glm(update(f, obese ~ .), family = binomial, data = train)`, interpret coefficients as odds ratios (e^β).*
+
+## LDA, QDA and Naive Bayes
+
+*To do: fit each model on the training set.*
+
+## KNN
+
+*To do: standardize predictors, try several values of K, plot test error vs K.*
+
+## Model evaluation (test set)
+
+*To do: confusion matrix, error rate, false positive rate and false negative rate for each model.*
+
+## ROC curve and AUC
+
+*To do: ROC curves and AUC for each model.*
+
+## Threshold
+
+*To do: how do the error rates change if we move the threshold away from 0.5?*
+
+## Comparison
+
+*To do: summary table of all models. Which works best, and why?*

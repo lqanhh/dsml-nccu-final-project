@@ -49,13 +49,6 @@
     "text": "Checking for collinearity (VIF)\nCollinearity means two or more predictors are strongly related to each other. Then the model cannot tell their effects apart, and the coefficients become unstable.\nThe VIF (Variance Inflation Factor) measures this. For each predictor \\(X_j\\):\n\\[\\text{VIF}_j = \\frac{1}{1 - R^2_j}\\]\nwhere \\(R^2_j\\) comes from predicting \\(X_j\\) using all the other predictors. Rule of thumb: VIF above 5 is a problem.\nExample by hand: how well do the other predictors explain phys_activity?\n\n\nShow code\nm &lt;- lm(phys_activity ~ gender + age + family_history + high_cal_food + veg_freq +\n          main_meals + snacking + water + calorie_monitor + screen_time +\n          alcohol + transport + smoke, data = train)\nr2 &lt;- summary(m)$r.squared\nr2\n\n\n[1] 0.1194053\n\n\nShow code\n1 / (1 - r2)    # VIF of phys_activity\n\n\n[1] 1.135596\n\n\nThe same calculation for every numeric predictor:\n\n\nShow code\nall_preds &lt;- c(\"gender\", \"age\", \"family_history\", \"high_cal_food\", \"veg_freq\",\n               \"main_meals\", \"snacking\", \"water\", \"calorie_monitor\",\n               \"phys_activity\", \"screen_time\", \"alcohol\", \"transport\", \"smoke\")\nnum_preds &lt;- c(\"age\", \"veg_freq\", \"main_meals\", \"water\", \"phys_activity\", \"screen_time\")\n\nvif_values &lt;- c()\nfor (v in num_preds) {\n  others &lt;- setdiff(all_preds, v)                        # all predictors except v\n  m &lt;- lm(reformulate(others, response = v), data = train)\n  r2 &lt;- summary(m)$r.squared\n  vif_values[v] &lt;- 1 / (1 - r2)                          # VIF = 1 / (1 - R^2)\n}\nround(vif_values, 2)\n\n\n          age      veg_freq    main_meals         water phys_activity \n         2.03          1.13          1.08          1.11          1.14 \n  screen_time \n         1.16 \n\n\nAll VIFs are close to 1 and far below 5, so collinearity is not a problem and we can include all predictors in our models."
   },
   {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "finalproject",
-    "section": "",
-    "text": "This is a Quarto website.\nTo learn more about Quarto websites visit https://quarto.org/docs/websites.\n\n1 + 1\n\n[1] 2"
-  },
-  {
     "objectID": "about.html",
     "href": "about.html",
     "title": "About",
@@ -82,5 +75,159 @@
     "title": "About",
     "section": "",
     "text": "Chinese - hometown: Chengdu\nStudent at ESSEC BUSINESS SCHOOL - France (Major: Business & Administration)\nExchange student at NCCU\nHobbies: climbing (buldering) , photography"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "finalproject",
+    "section": "",
+    "text": "This is a Quarto website.\nTo learn more about Quarto websites visit https://quarto.org/docs/websites.\n\n1 + 1\n\n[1] 2"
+  },
+  {
+    "objectID": "classification.html",
+    "href": "classification.html",
+    "title": "Classification",
+    "section": "",
+    "text": "Show code\n# Load the shared data (do not re-split)\ndf &lt;- readRDS(\"data/clean/obesity_clean.rds\")\ntrain &lt;- subset(df, set == \"train\")\ntest  &lt;- subset(df, set == \"test\")\n\n# Shared predictors (same for all models; never use height, weight, bmi, obesity_level)\nf &lt;- ~ gender + age + family_history + high_cal_food + veg_freq + main_meals +\n       snacking + water + calorie_monitor + phys_activity + screen_time +\n       alcohol + transport + smoke"
+  },
+  {
+    "objectID": "classification.html#goal",
+    "href": "classification.html#goal",
+    "title": "Classification",
+    "section": "Goal",
+    "text": "Goal\nTo do: one or two sentences. We classify whether a person is obese (yes/no)."
+  },
+  {
+    "objectID": "classification.html#logistic-regression",
+    "href": "classification.html#logistic-regression",
+    "title": "Classification",
+    "section": "Logistic regression",
+    "text": "Logistic regression\nTo do: fit glm(update(f, obese ~ .), family = binomial, data = train), interpret coefficients as odds ratios (e^β)."
+  },
+  {
+    "objectID": "classification.html#lda-qda-and-naive-bayes",
+    "href": "classification.html#lda-qda-and-naive-bayes",
+    "title": "Classification",
+    "section": "LDA, QDA and Naive Bayes",
+    "text": "LDA, QDA and Naive Bayes\nTo do: fit each model on the training set."
+  },
+  {
+    "objectID": "classification.html#knn",
+    "href": "classification.html#knn",
+    "title": "Classification",
+    "section": "KNN",
+    "text": "KNN\nTo do: standardize predictors, try several values of K, plot test error vs K."
+  },
+  {
+    "objectID": "classification.html#model-evaluation-test-set",
+    "href": "classification.html#model-evaluation-test-set",
+    "title": "Classification",
+    "section": "Model evaluation (test set)",
+    "text": "Model evaluation (test set)\nTo do: confusion matrix, error rate, false positive rate and false negative rate for each model."
+  },
+  {
+    "objectID": "classification.html#roc-curve-and-auc",
+    "href": "classification.html#roc-curve-and-auc",
+    "title": "Classification",
+    "section": "ROC curve and AUC",
+    "text": "ROC curve and AUC\nTo do: ROC curves and AUC for each model."
+  },
+  {
+    "objectID": "classification.html#threshold",
+    "href": "classification.html#threshold",
+    "title": "Classification",
+    "section": "Threshold",
+    "text": "Threshold\nTo do: how do the error rates change if we move the threshold away from 0.5?"
+  },
+  {
+    "objectID": "classification.html#comparison",
+    "href": "classification.html#comparison",
+    "title": "Classification",
+    "section": "Comparison",
+    "text": "Comparison\nTo do: summary table of all models. Which works best, and why?"
+  },
+  {
+    "objectID": "conclusion.html",
+    "href": "conclusion.html",
+    "title": "Conclusion",
+    "section": "",
+    "text": "To do: table with the test results of all models from the Regression and Classification pages."
+  },
+  {
+    "objectID": "conclusion.html#model-comparison",
+    "href": "conclusion.html#model-comparison",
+    "title": "Conclusion",
+    "section": "",
+    "text": "To do: table with the test results of all models from the Regression and Classification pages."
+  },
+  {
+    "objectID": "conclusion.html#main-findings",
+    "href": "conclusion.html#main-findings",
+    "title": "Conclusion",
+    "section": "Main findings",
+    "text": "Main findings\nTo do: which habits are most strongly associated with obesity, and which model predicts best."
+  },
+  {
+    "objectID": "conclusion.html#limitations",
+    "href": "conclusion.html#limitations",
+    "title": "Conclusion",
+    "section": "Limitations",
+    "text": "Limitations\n\nMost of the data was computer-generated (SMOTE), which created unrealistic patterns (e.g. gender by obesity level)\nData only from Mexico, Peru and Colombia, so results may not generalize to other countries\nOur models show associations, not causal effects"
+  },
+  {
+    "objectID": "conclusion.html#future-work",
+    "href": "conclusion.html#future-work",
+    "title": "Conclusion",
+    "section": "Future work",
+    "text": "Future work\nTo do"
+  },
+  {
+    "objectID": "regression.html",
+    "href": "regression.html",
+    "title": "Regression",
+    "section": "",
+    "text": "Show code\n# Load the shared data (do not re-split)\ndf &lt;- readRDS(\"data/clean/obesity_clean.rds\")\ntrain &lt;- subset(df, set == \"train\")\ntest  &lt;- subset(df, set == \"test\")\n\n# Shared predictors (same for all models; never use height, weight, bmi, obesity_level)\nf &lt;- ~ gender + age + family_history + high_cal_food + veg_freq + main_meals +\n       snacking + water + calorie_monitor + phys_activity + screen_time +\n       alcohol + transport + smoke"
+  },
+  {
+    "objectID": "regression.html#goal",
+    "href": "regression.html#goal",
+    "title": "Regression",
+    "section": "Goal",
+    "text": "Goal\nTo do: one or two sentences. We predict BMI from eating habits and lifestyle."
+  },
+  {
+    "objectID": "regression.html#linear-regression",
+    "href": "regression.html#linear-regression",
+    "title": "Regression",
+    "section": "Linear regression",
+    "text": "Linear regression\nTo do: fit lm(update(f, bmi ~ .), data = train), show the summary, and interpret the main coefficients (baselines: Female, “no”, Public_Transportation)."
+  },
+  {
+    "objectID": "regression.html#hypothesis-tests-and-model-fit",
+    "href": "regression.html#hypothesis-tests-and-model-fit",
+    "title": "Regression",
+    "section": "Hypothesis tests and model fit",
+    "text": "Hypothesis tests and model fit\nTo do: t-tests for coefficients, F-test, R² and RSE."
+  },
+  {
+    "objectID": "regression.html#interaction-term",
+    "href": "regression.html#interaction-term",
+    "title": "Regression",
+    "section": "Interaction term",
+    "text": "Interaction term\nTo do: add one interaction and explain how the slope changes."
+  },
+  {
+    "objectID": "regression.html#knn-regression",
+    "href": "regression.html#knn-regression",
+    "title": "Regression",
+    "section": "KNN regression",
+    "text": "KNN regression\nTo do: KNN regression for several values of K (standardize predictors first), plot test MSE vs K."
+  },
+  {
+    "objectID": "regression.html#comparison",
+    "href": "regression.html#comparison",
+    "title": "Regression",
+    "section": "Comparison",
+    "text": "Comparison\nTo do: test MSE of linear regression vs. best KNN. Which is better, and why?"
   }
 ]

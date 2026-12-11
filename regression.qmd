@@ -1,0 +1,46 @@
+---
+title: "Regression"
+format:
+  html:
+    code-fold: true
+    code-summary: "Show code"
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+# Load the shared data (do not re-split)
+df <- readRDS("data/clean/obesity_clean.rds")
+train <- subset(df, set == "train")
+test  <- subset(df, set == "test")
+
+# Shared predictors (same for all models; never use height, weight, bmi, obesity_level)
+f <- ~ gender + age + family_history + high_cal_food + veg_freq + main_meals +
+       snacking + water + calorie_monitor + phys_activity + screen_time +
+       alcohol + transport + smoke
+```
+
+## Goal
+
+*To do: one or two sentences. We predict BMI from eating habits and lifestyle.*
+
+## Linear regression
+
+*To do: fit `lm(update(f, bmi ~ .), data = train)`, show the summary, and interpret the main coefficients (baselines: Female, "no", Public_Transportation).*
+
+## Hypothesis tests and model fit
+
+*To do: t-tests for coefficients, F-test, R² and RSE.*
+
+## Interaction term
+
+*To do: add one interaction and explain how the slope changes.*
+
+## KNN regression
+
+*To do: KNN regression for several values of K (standardize predictors first), plot test MSE vs K.*
+
+## Comparison
+
+*To do: test MSE of linear regression vs. best KNN. Which is better, and why?*

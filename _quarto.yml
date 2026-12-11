@@ -10,7 +10,9 @@ website:
         text: Home
       - about.qmd
       - data.qmd
-
+      - regression.qmd
+      - classification.qmd
+      - conclusion.qmd
 
 format:
   html:

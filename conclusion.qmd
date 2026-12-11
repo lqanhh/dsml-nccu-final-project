@@ -1,0 +1,21 @@
+---
+title: "Conclusion"
+---
+
+## Model comparison
+
+*To do: table with the test results of all models from the Regression and Classification pages.*
+
+## Main findings
+
+*To do: which habits are most strongly associated with obesity, and which model predicts best.*
+
+## Limitations
+
+- Most of the data was computer-generated (SMOTE), which created unrealistic patterns (e.g. gender by obesity level)
+- Data only from Mexico, Peru and Colombia, so results may not generalize to other countries
+- Our models show associations, not causal effects
+
+## Future work
+
+*To do*
