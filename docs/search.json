@@ -1,5 +1,54 @@
 [
   {
+    "objectID": "data.html",
+    "href": "data.html",
+    "title": "Data",
+    "section": "",
+    "text": "Show code\n# Packages\nlibrary(ggplot2)\n\n# Load the cleaned data (made by R/01_clean_split.R)\ndf &lt;- readRDS(\"data/clean/obesity_clean.rds\")\ntrain &lt;- subset(df, set == \"train\")"
+  },
+  {
+    "objectID": "data.html#data-source",
+    "href": "data.html#data-source",
+    "title": "Data",
+    "section": "Data source",
+    "text": "Data source\nWe use the Estimation of Obesity Levels Based on Eating Habits and Physical Condition dataset from the UCI Machine Learning Repository. It contains survey answers from people in Mexico, Peru and Colombia about their eating habits, physical activity and lifestyle.\nAfter cleaning, we have 2087 people: 1460 in the training set (70%) and 627 in the test set (30%).\nOur two outcomes\n\nRegression: bmi = weight / height²\nClassification: obese = “yes” if the person is Obesity Type I, II or III\n\nWe do not use height and weight as predictors, because BMI and obesity level are calculated from them."
+  },
+  {
+    "objectID": "data.html#data-cleaning",
+    "href": "data.html#data-cleaning",
+    "title": "Data",
+    "section": "Data cleaning",
+    "text": "Data cleaning\n\nRemoved 24 duplicate rows\nGave the variables readable names (e.g. FCVC → veg_freq)\nRounded decimals in multiple-choice answers (e.g. 2.45 → 2). Many rows were computer-generated (SMOTE), which created these decimals\nMerged very small groups (alcohol “Always” → “Frequently”; “Bike” + “Motorbike”)\nSplit the data 70% train / 30% test with set.seed(2026)"
+  },
+  {
+    "objectID": "data.html#variables",
+    "href": "data.html#variables",
+    "title": "Data",
+    "section": "Variables",
+    "text": "Variables\n\n\n\n\n\n\n\nVariable\nMeaning\n\n\n\n\ngender\nFemale / Male\n\n\nage\nAge in years\n\n\nfamily_history\nA family member is overweight (yes/no)\n\n\nhigh_cal_food\nOften eats high-calorie food (yes/no)\n\n\nveg_freq\nEats vegetables: 1 never, 2 sometimes, 3 always\n\n\nmain_meals\nMain meals per day (1–4)\n\n\nsnacking\nEats between meals (no / Sometimes / Frequently / Always)\n\n\nwater\nWater per day: 1 less than 1L, 2 1–2L, 3 more than 2L\n\n\ncalorie_monitor\nCounts calories (yes/no)\n\n\nphys_activity\nExercise: 0 none, 1 1–2 days, 2 2–4 days, 3 4–5 days per week\n\n\nscreen_time\nDevice use per day: 0 0–2h, 1 3–5h, 2 more than 5h\n\n\nalcohol\nDrinks alcohol (no / Sometimes / Frequently)\n\n\ntransport\nMain way of getting around\n\n\nsmoke\nSmokes (yes/no)"
+  },
+  {
+    "objectID": "data.html#summary-statistics",
+    "href": "data.html#summary-statistics",
+    "title": "Data",
+    "section": "Summary statistics",
+    "text": "Summary statistics\nHow many people are obese?\n\n\nShow code\ntable(df$obese)\n\n\n\n  no  yes \n1115  972 \n\n\nAverage of numeric variables, by group\n\n\nShow code\naggregate(cbind(age, veg_freq, main_meals, water, phys_activity, screen_time, bmi) ~ obese,\n          data = df, FUN = mean)\n\n\n  obese      age veg_freq main_meals    water phys_activity screen_time\n1    no 23.07713 2.347085   2.695964 1.944395     1.1363229   0.7130045\n2   yes 25.82407 2.516461   2.711934 2.088477     0.8631687   0.6203704\n       bmi\n1 23.49404\n2 36.96016\n\n\nObese people in our data are older on average, exercise less, and (by definition) have a much higher BMI."
+  },
+  {
+    "objectID": "data.html#exploratory-plots",
+    "href": "data.html#exploratory-plots",
+    "title": "Data",
+    "section": "Exploratory plots",
+    "text": "Exploratory plots\n\nDistribution of BMI\n\n\nShow code\nggplot(df, aes(x = bmi)) +\n  geom_histogram(binwidth = 1, fill = \"#89CFF0\", colour = \"white\") +\n  geom_vline(xintercept = 30, linetype = \"dashed\") +\n  labs(x = \"BMI\", y = \"Number of people\",\n       title = \"BMI distribution (dashed line = obesity cutoff, BMI 30)\")\n\n\n\n\n\n\n\n\n\n\n\nEating habits and obesity\nEach bar shows the share of obese (pink) and not obese (blue) people in that group.\n\n\nShow code\nggplot(df, aes(x = family_history, fill = obese)) +\n  geom_bar(position = \"fill\") +\n  scale_fill_manual(values = c(no = \"#89CFF0\", yes = \"#F4A6C0\")) +\n  labs(x = \"Family member overweight?\", y = \"Share of people\",\n       title = \"Family history of overweight\")\n\n\n\n\n\n\n\n\n\n\n\nShow code\nggplot(df, aes(x = high_cal_food, fill = obese)) +\n  geom_bar(position = \"fill\") +\n  scale_fill_manual(values = c(no = \"#89CFF0\", yes = \"#F4A6C0\")) +\n  labs(x = \"Often eats high-calorie food?\", y = \"Share of people\",\n       title = \"High-calorie food\")\n\n\n\n\n\n\n\n\n\n\n\nShow code\nggplot(df, aes(x = snacking, fill = obese)) +\n  geom_bar(position = \"fill\") +\n  scale_fill_manual(values = c(no = \"#89CFF0\", yes = \"#F4A6C0\")) +\n  labs(x = \"Eats between meals\", y = \"Share of people\",\n       title = \"Snacking\")\n\n\n\n\n\n\n\n\n\n\n\nExercise and BMI\n\n\nShow code\nggplot(df, aes(x = factor(phys_activity), y = bmi)) +\n  geom_boxplot(fill = \"#89CFF0\") +\n  labs(x = \"Exercise (0 = none, 3 = 4–5 days per week)\", y = \"BMI\",\n       title = \"BMI by amount of exercise\")\n\n\n\n\n\n\n\n\n\n\n\nA warning about the data\n\n\nShow code\ntable(df$obesity_level, df$gender)\n\n\n                     \n                      Female Male\n  Insufficient_Weight    169   98\n  Normal_Weight          137  145\n  Overweight_Level_I     145  131\n  Overweight_Level_II    103  187\n  Obesity_Type_I         156  195\n  Obesity_Type_II          2  295\n  Obesity_Type_III       323    1\n\n\nObesity Type II is almost all men, and Type III is almost all women. This is very unlikely in real life. It probably comes from the computer-generated (SMOTE) rows, so we interpret gender effects with caution."
+  },
+  {
+    "objectID": "data.html#checking-for-collinearity-vif",
+    "href": "data.html#checking-for-collinearity-vif",
+    "title": "Data",
+    "section": "Checking for collinearity (VIF)",
+    "text": "Checking for collinearity (VIF)\nCollinearity means two or more predictors are strongly related to each other. Then the model cannot tell their effects apart, and the coefficients become unstable.\nThe VIF (Variance Inflation Factor) measures this. For each predictor \\(X_j\\):\n\\[\\text{VIF}_j = \\frac{1}{1 - R^2_j}\\]\nwhere \\(R^2_j\\) comes from predicting \\(X_j\\) using all the other predictors. Rule of thumb: VIF above 5 is a problem.\nExample by hand: how well do the other predictors explain phys_activity?\n\n\nShow code\nm &lt;- lm(phys_activity ~ gender + age + family_history + high_cal_food + veg_freq +\n          main_meals + snacking + water + calorie_monitor + screen_time +\n          alcohol + transport + smoke, data = train)\nr2 &lt;- summary(m)$r.squared\nr2\n\n\n[1] 0.1194053\n\n\nShow code\n1 / (1 - r2)    # VIF of phys_activity\n\n\n[1] 1.135596\n\n\nThe same calculation for every numeric predictor:\n\n\nShow code\nall_preds &lt;- c(\"gender\", \"age\", \"family_history\", \"high_cal_food\", \"veg_freq\",\n               \"main_meals\", \"snacking\", \"water\", \"calorie_monitor\",\n               \"phys_activity\", \"screen_time\", \"alcohol\", \"transport\", \"smoke\")\nnum_preds &lt;- c(\"age\", \"veg_freq\", \"main_meals\", \"water\", \"phys_activity\", \"screen_time\")\n\nvif_values &lt;- c()\nfor (v in num_preds) {\n  others &lt;- setdiff(all_preds, v)                        # all predictors except v\n  m &lt;- lm(reformulate(others, response = v), data = train)\n  r2 &lt;- summary(m)$r.squared\n  vif_values[v] &lt;- 1 / (1 - r2)                          # VIF = 1 / (1 - R^2)\n}\nround(vif_values, 2)\n\n\n          age      veg_freq    main_meals         water phys_activity \n         2.03          1.13          1.08          1.11          1.14 \n  screen_time \n         1.16 \n\n\nAll VIFs are close to 1 and far below 5, so collinearity is not a problem and we can include all predictors in our models."
+  },
+  {
     "objectID": "index.html",
     "href": "index.html",
     "title": "finalproject",
@@ -11,6 +60,27 @@
     "href": "about.html",
     "title": "About",
     "section": "",
-    "text": "Our group for this final project has 3 people.\n\n\n\nVietnamese\nStudent at Université Grenoble Alpes - France (Major: Data Science)\nExchange student at NCCU <<<<<<< HEAD\nHobbies: playing sports and games\n\n\n\n\n\nSweden, Linköpings Universitet, Master in Business Administration\n23 years old from a small town called Växjö\nLove to travel, hang out with friends and work out\nHobbies: playing sports and games\n\n\n\n\n\nChinese - hometown: Chengdu\nStudent at ESSEC BUSINESS SCHOOL - France (Major: Business & Administration)\nExchange student at NCCU\nHobbies: climbing (buldering) , photography"
+    "text": "Our group for this final project has 3 people.\n\n\n\nVietnamese\nStudent at Université Grenoble Alpes - France (Major: Data Science)\nExchange student at NCCU\nHobbies: playing sports and games\n\n\n\n\n\nSweden, Linköpings Universitet, Master in Business Administration\n23 years old from a small town called Växjö\nLove to travel, hang out with friends and work out\nHobbies: playing sports and games\n\n\n\n\n\nChinese - hometown: Chengdu\nStudent at ESSEC BUSINESS SCHOOL - France (Major: Business & Administration)\nExchange student at NCCU\nHobbies: climbing (buldering) , photography"
+  },
+  {
+    "objectID": "about.html#quynh-anh",
+    "href": "about.html#quynh-anh",
+    "title": "About",
+    "section": "",
+    "text": "Vietnamese\nStudent at Université Grenoble Alpes - France (Major: Data Science)\nExchange student at NCCU\nHobbies: playing sports and games"
+  },
+  {
+    "objectID": "about.html#thea-johansson",
+    "href": "about.html#thea-johansson",
+    "title": "About",
+    "section": "",
+    "text": "Sweden, Linköpings Universitet, Master in Business Administration\n23 years old from a small town called Växjö\nLove to travel, hang out with friends and work out\nHobbies: playing sports and games"
+  },
+  {
+    "objectID": "about.html#chloé-he",
+    "href": "about.html#chloé-he",
+    "title": "About",
+    "section": "",
+    "text": "Chinese - hometown: Chengdu\nStudent at ESSEC BUSINESS SCHOOL - France (Major: Business & Administration)\nExchange student at NCCU\nHobbies: climbing (buldering) , photography"
   }
 ]

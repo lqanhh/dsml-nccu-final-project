@@ -1,0 +1,174 @@
+---
+title: "Data"
+format:
+  html:
+    code-fold: true
+    code-summary: "Show code"
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+# Packages
+library(ggplot2)
+
+# Load the cleaned data (made by R/01_clean_split.R)
+df <- readRDS("data/clean/obesity_clean.rds")
+train <- subset(df, set == "train")
+```
+
+## Data source
+
+We use the **Estimation of Obesity Levels Based on Eating Habits and Physical Condition** dataset from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/544). It contains survey answers from people in **Mexico, Peru and Colombia** about their eating habits, physical activity and lifestyle.
+
+After cleaning, we have **`r nrow(df)` people**: `r sum(df$set == "train")` in the training set (70%) and `r sum(df$set == "test")` in the test set (30%).
+
+**Our two outcomes**
+
+- **Regression:** bmi = weight / height²
+- **Classification:** obese = "yes" if the person is Obesity Type I, II or III
+
+We do **not** use height and weight as predictors, because BMI and obesity level are calculated from them.
+
+## Data cleaning
+
+1.  Removed 24 duplicate rows
+2.  Gave the variables readable names (e.g. FCVC → veg_freq)
+3.  Rounded decimals in multiple-choice answers (e.g. 2.45 → 2). Many rows were computer-generated (SMOTE), which created these decimals
+4.  Merged very small groups (alcohol "Always" → "Frequently"; "Bike" + "Motorbike")
+5.  Split the data 70% train / 30% test with set.seed(2026)
+
+## Variables
+
+| Variable | Meaning |
+|----|----|
+| gender | Female / Male |
+| age | Age in years |
+| family_history | A family member is overweight (yes/no) |
+| high_cal_food | Often eats high-calorie food (yes/no) |
+| veg_freq | Eats vegetables: 1 never, 2 sometimes, 3 always |
+| main_meals | Main meals per day (1–4) |
+| snacking | Eats between meals (no / Sometimes / Frequently / Always) |
+| water | Water per day: 1 less than 1L, 2 1–2L, 3 more than 2L |
+| calorie_monitor | Counts calories (yes/no) |
+| phys_activity | Exercise: 0 none, 1 1–2 days, 2 2–4 days, 3 4–5 days per week |
+| screen_time | Device use per day: 0 0–2h, 1 3–5h, 2 more than 5h |
+| alcohol | Drinks alcohol (no / Sometimes / Frequently) |
+| transport | Main way of getting around |
+| smoke | Smokes (yes/no) |
+
+## Summary statistics
+
+**How many people are obese?**
+
+```{r}
+table(df$obese)
+```
+
+**Average of numeric variables, by group**
+
+```{r}
+aggregate(cbind(age, veg_freq, main_meals, water, phys_activity, screen_time, bmi) ~ obese,
+          data = df, FUN = mean)
+```
+
+Obese people in our data are older on average, exercise less, and (by definition) have a much higher BMI.
+
+## Exploratory plots
+
+### Distribution of BMI
+
+```{r}
+ggplot(df, aes(x = bmi)) +
+  geom_histogram(binwidth = 1, fill = "#89CFF0", colour = "white") +
+  geom_vline(xintercept = 30, linetype = "dashed") +
+  labs(x = "BMI", y = "Number of people",
+       title = "BMI distribution (dashed line = obesity cutoff, BMI 30)")
+```
+
+### Eating habits and obesity
+
+Each bar shows the share of obese (pink) and not obese (blue) people in that group.
+
+```{r}
+ggplot(df, aes(x = family_history, fill = obese)) +
+  geom_bar(position = "fill") +
+  scale_fill_manual(values = c(no = "#89CFF0", yes = "#F4A6C0")) +
+  labs(x = "Family member overweight?", y = "Share of people",
+       title = "Family history of overweight")
+```
+
+```{r}
+ggplot(df, aes(x = high_cal_food, fill = obese)) +
+  geom_bar(position = "fill") +
+  scale_fill_manual(values = c(no = "#89CFF0", yes = "#F4A6C0")) +
+  labs(x = "Often eats high-calorie food?", y = "Share of people",
+       title = "High-calorie food")
+```
+
+```{r}
+ggplot(df, aes(x = snacking, fill = obese)) +
+  geom_bar(position = "fill") +
+  scale_fill_manual(values = c(no = "#89CFF0", yes = "#F4A6C0")) +
+  labs(x = "Eats between meals", y = "Share of people",
+       title = "Snacking")
+```
+
+### Exercise and BMI
+
+```{r}
+ggplot(df, aes(x = factor(phys_activity), y = bmi)) +
+  geom_boxplot(fill = "#89CFF0") +
+  labs(x = "Exercise (0 = none, 3 = 4–5 days per week)", y = "BMI",
+       title = "BMI by amount of exercise")
+```
+
+### A warning about the data
+
+```{r}
+table(df$obesity_level, df$gender)
+```
+
+Obesity Type II is almost all men, and Type III is almost all women. This is very unlikely in real life. It probably comes from the computer-generated (SMOTE) rows, so we interpret gender effects with caution.
+
+## Checking for collinearity (VIF)
+
+**Collinearity** means two or more predictors are strongly related to each other. Then the model cannot tell their effects apart, and the coefficients become unstable.
+
+The **VIF** (Variance Inflation Factor) measures this. For each predictor $X_j$:
+
+$$\text{VIF}_j = \frac{1}{1 - R^2_j}$$
+
+where $R^2_j$ comes from predicting $X_j$ using all the other predictors. **Rule of thumb: VIF above 5 is a problem.**
+
+**Example by hand:** how well do the other predictors explain phys_activity?
+
+```{r}
+m <- lm(phys_activity ~ gender + age + family_history + high_cal_food + veg_freq +
+          main_meals + snacking + water + calorie_monitor + screen_time +
+          alcohol + transport + smoke, data = train)
+r2 <- summary(m)$r.squared
+r2
+1 / (1 - r2)    # VIF of phys_activity
+```
+
+**The same calculation for every numeric predictor:**
+
+```{r}
+all_preds <- c("gender", "age", "family_history", "high_cal_food", "veg_freq",
+               "main_meals", "snacking", "water", "calorie_monitor",
+               "phys_activity", "screen_time", "alcohol", "transport", "smoke")
+num_preds <- c("age", "veg_freq", "main_meals", "water", "phys_activity", "screen_time")
+
+vif_values <- c()
+for (v in num_preds) {
+  others <- setdiff(all_preds, v)                        # all predictors except v
+  m <- lm(reformulate(others, response = v), data = train)
+  r2 <- summary(m)$r.squared
+  vif_values[v] <- 1 / (1 - r2)                          # VIF = 1 / (1 - R^2)
+}
+round(vif_values, 2)
+```
+
+All VIFs are close to 1 and far below 5, so collinearity is not a problem and we can include all predictors in our models.
