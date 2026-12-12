@@ -21,26 +21,136 @@ f <- ~ gender + age + family_history + high_cal_food + veg_freq + main_meals +
        alcohol + transport + smoke
 ```
 
-## Goal
+```{r}
+library(tidyverse)
+library(caret)      # Bra för KNN 
+library(class)      # Klassisk knn() för klassifikation
+library(FNN)        # Bra för knn.reg() (KNN-regression)
+library(broom)      # modellsammanfattningar snygga för tabeller
+library(knitr)
 
-*To do: one or two sentences. We predict BMI from eating habits and lifestyle.*
+```
 
 ## Linear regression
 
-*To do: fit `lm(update(f, bmi ~ .), data = train)`, show the summary, and interpret the main coefficients (baselines: Female, "no", Public_Transportation).*
+```{r}
+lm_base <- lm(update(f, bmi ~ .), data = train)
+tidy(lm_base) %>%
+  mutate(across(where(is.numeric), ~ round(.x, 3))) %>%
+  kable(col.names = c("Term", "Estimate", "Std. Error", "t-stat", "p-value"))
 
-## Hypothesis tests and model fit
+glance(lm_base) %>%
+  select(r.squared, adj.r.squared, sigma, statistic, p.value, df.residual) %>%
+  mutate(across(where(is.numeric), ~ round(.x, 4))) %>%
+  kable(col.names = c("R2", "Adj. R2", "RSE", "F-stat", "p-value", "Residual DF"))
+```
 
-*To do: t-tests for coefficients, F-test, R² and RSE.*
+Family history: People with family history of obesity have 6,74 units higher BMI than people without it and with very strong significance.
+
+Vegetable frequency: An increase of one unit in veg_freq is associated with a BMI that is approximately 2,7 units higher.
+
+High calorie food: People who often eat caloriedense food tend to have 1,93 units higher BMI than the baseline "no".
+
+Age: Each extra year adds 0,32 units on BMI on average.
+
+Gender male: The estimate is -0,49 compared to baseline "female", but the p-value shows that it's not significant with gender and BMI when other variables are controlled for.
+
+Intercept: 4,54, the estimated BMI level when all numeric predictors are 0 and all categorical variables are baseline.
+
+## T-test for coefficients
+
+Individual t-tests show which predictors are statistically significant (p\<0,001). In our case it is
+
+- Age
+
+- Family history
+
+- Caloriedense food
+
+- Vegetable frequency
+
+  However Male, Transport and Smoke are not statistically significant at p = 0,135, 0,274 and 0,778.
+
+## F-test
+
+Tests if a minimum of one of all 19 variables helps to explain and predict BMI. The F-statistic is 71.8 on 19 and 1440 degrees of freedom. The p-value is extremely low (2,2x10\^-16) we can reject the null hypothesis and the model as a whole is statistically significant.
+
+## R\^2 and adjusted R\^2
+
+The model explains 48,65% of the variation in BMI in the training data (47,97% when adjusted for number of variables). This is a reasonable R\^2 considering that we deliberately excluded height and weight.
+
+## RSE
+
+Residual standard error measures the average dispersion (error) around the regression line, in the same units as BMI. On average the observed BMI deviates from the prediction by 5,67 BMI units.
 
 ## Interaction term
 
-*To do: add one interaction and explain how the slope changes.*
+```{r}
+lm_inter <- lm(update(f, bmi ~ . + age:family_history), data = train)
 
-## KNN regression
+tidy(lm_inter) %>%
+  mutate(across(where(is.numeric), ~ round(.x, 3))) %>%
+  kable(col.names = c("Term", "Estimate", "Std. Error", "t-stat", "p-value"))
 
-*To do: KNN regression for several values of K (standardize predictors first), plot test MSE vs K.*
+anova(lm_base, lm_inter) %>%
+  tidy() %>%
+  mutate(across(where(is.numeric), ~ round(.x, 3))) %>%
+  kable()
+
+glance(lm_inter) %>%
+  select(r.squared, adj.r.squared, sigma, statistic, p.value, df.residual) %>%
+  mutate(across(where(is.numeric), ~ round(.x, 4))) %>%
+  kable(col.names = c("R2", "Adj. R2", "RSE", "F-stat", "p-value", "Residual DF"))
+```
+
+The interaction with family history and age is statistically significant (p = 0,0108). For people without family history BMI increases by 0,451 units each year (baseline slope). For people with family history the age slope is only 0,286 units per year. This is because people with family history already start on a higher level baseline BMI when they're young and therefore have a flatter curve. The ANOVA tells us that the interaction improves the model, R\^2 increases and RSE decreases.
+
+## KNN
+
+```{r}
+dummies <- dummyVars(f, data = train)
+X_train <- predict(dummies, newdata = train)
+X_test <- predict(dummies, newdata = test)
+
+preProc <- preProcess(X_train, method = c("center", "scale"))
+X_train_scaled <- predict(preProc, X_train)
+X_test_scaled <- predict(preProc, X_test)
+
+k_values <- 1:50
+knn_reg_results <-tibble(
+  K = k_values, 
+  Test_RMSE = map_dbl(k_values, function(k){
+    fit <- knn.reg(train = X_train_scaled, test = X_test_scaled, y = train$bmi, k = k)
+    sqrt(mean((test$bmi - fit$pred)^2))
+  })
+)
+
+best_knn_reg <- knn_reg_results %>% slice_min(Test_RMSE, n = 1)
+best_knn_reg %>%
+  mutate(Test_RMSE = round(Test_RMSE, 3)) %>%
+  kable(col.names = c("Best K", "Test RMSE"))
+
+ggplot(knn_reg_results, aes(x = K, y = Test_RMSE)) + 
+  geom_line(color = "#89CFF0", linewidth = 1) + 
+  geom_point(color = "#89CFF0") + 
+  geom_point(data = best_knn_reg, color = "#F4A6C0", size = 3.5) + 
+  labs(
+    title = "KNN Regression: Test RMSE vs K", 
+    subtitle = paste0("Best K =", best_knn_reg$K, "(Test RMSE =", round(best_knn_reg$Test_RMSE, 3), ")"),
+    x = "K (Number of neighbours",
+    y = "Test RMSE (BMI)"
+  ) + 
+  theme_minimal()
+```
 
 ## Comparison
 
-*To do: test MSE of linear regression vs. best KNN. Which is better, and why?*
+After dummy encoding the predictors from f and standardizing features using only the training set, we evaluated KNN regression across K=1, ..., 50 on the test set. Test RMSE reaches its minimum at K = 6 with a test RMSE of 3,634 BMI units.
+
+- Small K: predictors rely on on very few neighbors, leading to higher variance and a higher test error (around 4,2 at K=1)
+
+- Optimal K (6): Balances flexibility and stability, achieving the lowest test error.
+
+- Large K: Averaging over too many neighbors smooths out local patterns, increasing bias and pushing test RMSE upward towards 4,5.
+
+KNN regression achieves a lower error on the test set, suggesting non-linear relationships that neighborhood averaging captures well but regular linear regression does not.
