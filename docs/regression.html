@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.10.19">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -77,7 +77,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-445b8638c3d06994fee0907d791121c4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
@@ -170,11 +170,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#goal" id="toc-goal" class="nav-link active" data-scroll-target="#goal">Goal</a></li>
-  <li><a href="#linear-regression" id="toc-linear-regression" class="nav-link" data-scroll-target="#linear-regression">Linear regression</a></li>
-  <li><a href="#hypothesis-tests-and-model-fit" id="toc-hypothesis-tests-and-model-fit" class="nav-link" data-scroll-target="#hypothesis-tests-and-model-fit">Hypothesis tests and model fit</a></li>
+  <li><a href="#linear-regression" id="toc-linear-regression" class="nav-link active" data-scroll-target="#linear-regression">Linear regression</a></li>
+  <li><a href="#t-test-for-coefficients" id="toc-t-test-for-coefficients" class="nav-link" data-scroll-target="#t-test-for-coefficients">T-test for coefficients</a></li>
+  <li><a href="#f-test" id="toc-f-test" class="nav-link" data-scroll-target="#f-test">F-test</a></li>
+  <li><a href="#r2-and-adjusted-r2" id="toc-r2-and-adjusted-r2" class="nav-link" data-scroll-target="#r2-and-adjusted-r2">R^2 and adjusted R^2</a></li>
+  <li><a href="#rse" id="toc-rse" class="nav-link" data-scroll-target="#rse">RSE</a></li>
   <li><a href="#interaction-term" id="toc-interaction-term" class="nav-link" data-scroll-target="#interaction-term">Interaction term</a></li>
-  <li><a href="#knn-regression" id="toc-knn-regression" class="nav-link" data-scroll-target="#knn-regression">KNN regression</a></li>
+  <li><a href="#knn" id="toc-knn" class="nav-link" data-scroll-target="#knn">KNN</a></li>
   <li><a href="#comparison" id="toc-comparison" class="nav-link" data-scroll-target="#comparison">Comparison</a></li>
   </ul>
 </nav>
@@ -215,29 +217,577 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>       alcohol <span class="sc">+</span> transport <span class="sc">+</span> smoke</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<section id="goal" class="level2">
-<h2 class="anchored" data-anchor-id="goal">Goal</h2>
-<p><em>To do: one or two sentences. We predict BMI from eating habits and lifestyle.</em></p>
-</section>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(caret)      <span class="co"># Bra för KNN </span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(class)      <span class="co"># Klassisk knn() för klassifikation</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(FNN)        <span class="co"># Bra för knn.reg() (KNN-regression)</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom)      <span class="co"># modellsammanfattningar snygga för tabeller</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(knitr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
 <section id="linear-regression" class="level2">
 <h2 class="anchored" data-anchor-id="linear-regression">Linear regression</h2>
-<p><em>To do: fit <code>lm(update(f, bmi ~ .), data = train)</code>, show the summary, and interpret the main coefficients (baselines: Female, “no”, Public_Transportation).</em></p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>lm_base <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">update</span>(f, bmi <span class="sc">~</span> .), <span class="at">data =</span> train)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(lm_base) <span class="sc">%&gt;%</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric), <span class="sc">~</span> <span class="fu">round</span>(.x, <span class="dv">3</span>))) <span class="sc">%&gt;%</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Term"</span>, <span class="st">"Estimate"</span>, <span class="st">"Std. Error"</span>, <span class="st">"t-stat"</span>, <span class="st">"p-value"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Term</th>
+<th style="text-align: right;">Estimate</th>
+<th style="text-align: right;">Std. Error</th>
+<th style="text-align: right;">t-stat</th>
+<th style="text-align: right;">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">4.536</td>
+<td style="text-align: right;">1.612</td>
+<td style="text-align: right;">2.813</td>
+<td style="text-align: right;">0.005</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">genderMale</td>
+<td style="text-align: right;">-0.489</td>
+<td style="text-align: right;">0.327</td>
+<td style="text-align: right;">-1.494</td>
+<td style="text-align: right;">0.135</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">age</td>
+<td style="text-align: right;">0.318</td>
+<td style="text-align: right;">0.032</td>
+<td style="text-align: right;">9.886</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">family_historyyes</td>
+<td style="text-align: right;">6.738</td>
+<td style="text-align: right;">0.439</td>
+<td style="text-align: right;">15.361</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">high_cal_foodyes</td>
+<td style="text-align: right;">1.929</td>
+<td style="text-align: right;">0.499</td>
+<td style="text-align: right;">3.868</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">veg_freq</td>
+<td style="text-align: right;">2.705</td>
+<td style="text-align: right;">0.270</td>
+<td style="text-align: right;">10.014</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">main_meals</td>
+<td style="text-align: right;">0.658</td>
+<td style="text-align: right;">0.192</td>
+<td style="text-align: right;">3.433</td>
+<td style="text-align: right;">0.001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">snackingSometimes</td>
+<td style="text-align: right;">2.853</td>
+<td style="text-align: right;">1.102</td>
+<td style="text-align: right;">2.588</td>
+<td style="text-align: right;">0.010</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">snackingFrequently</td>
+<td style="text-align: right;">-4.009</td>
+<td style="text-align: right;">1.183</td>
+<td style="text-align: right;">-3.389</td>
+<td style="text-align: right;">0.001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">snackingAlways</td>
+<td style="text-align: right;">-0.195</td>
+<td style="text-align: right;">1.441</td>
+<td style="text-align: right;">-0.136</td>
+<td style="text-align: right;">0.892</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">water</td>
+<td style="text-align: right;">0.369</td>
+<td style="text-align: right;">0.231</td>
+<td style="text-align: right;">1.598</td>
+<td style="text-align: right;">0.110</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">calorie_monitoryes</td>
+<td style="text-align: right;">-2.122</td>
+<td style="text-align: right;">0.727</td>
+<td style="text-align: right;">-2.919</td>
+<td style="text-align: right;">0.004</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">phys_activity</td>
+<td style="text-align: right;">-0.843</td>
+<td style="text-align: right;">0.176</td>
+<td style="text-align: right;">-4.781</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">screen_time</td>
+<td style="text-align: right;">-0.142</td>
+<td style="text-align: right;">0.235</td>
+<td style="text-align: right;">-0.607</td>
+<td style="text-align: right;">0.544</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">alcoholSometimes</td>
+<td style="text-align: right;">2.372</td>
+<td style="text-align: right;">0.344</td>
+<td style="text-align: right;">6.901</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">alcoholFrequently</td>
+<td style="text-align: right;">1.139</td>
+<td style="text-align: right;">0.864</td>
+<td style="text-align: right;">1.318</td>
+<td style="text-align: right;">0.188</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">transportAutomobile</td>
+<td style="text-align: right;">-4.579</td>
+<td style="text-align: right;">0.479</td>
+<td style="text-align: right;">-9.557</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">transportWalking</td>
+<td style="text-align: right;">-3.203</td>
+<td style="text-align: right;">0.949</td>
+<td style="text-align: right;">-3.375</td>
+<td style="text-align: right;">0.001</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">transportBike_Motorbike</td>
+<td style="text-align: right;">-1.688</td>
+<td style="text-align: right;">1.544</td>
+<td style="text-align: right;">-1.093</td>
+<td style="text-align: right;">0.274</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">smokeyes</td>
+<td style="text-align: right;">-0.307</td>
+<td style="text-align: right;">1.087</td>
+<td style="text-align: right;">-0.282</td>
+<td style="text-align: right;">0.778</td>
+</tr>
+</tbody>
+</table>
+</div>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glance</span>(lm_base) <span class="sc">%&gt;%</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(r.squared, adj.r.squared, sigma, statistic, p.value, df.residual) <span class="sc">%&gt;%</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric), <span class="sc">~</span> <span class="fu">round</span>(.x, <span class="dv">4</span>))) <span class="sc">%&gt;%</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"R2"</span>, <span class="st">"Adj. R2"</span>, <span class="st">"RSE"</span>, <span class="st">"F-stat"</span>, <span class="st">"p-value"</span>, <span class="st">"Residual DF"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">R2</th>
+<th style="text-align: right;">Adj. R2</th>
+<th style="text-align: right;">RSE</th>
+<th style="text-align: right;">F-stat</th>
+<th style="text-align: right;">p-value</th>
+<th style="text-align: right;">Residual DF</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.4865</td>
+<td style="text-align: right;">0.4797</td>
+<td style="text-align: right;">5.6663</td>
+<td style="text-align: right;">71.7959</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1440</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Family history: People with family history of obesity have 6,74 units higher BMI than people without it and with very strong significance.</p>
+<p>Vegetable frequency: An increase of one unit in veg_freq is associated with a BMI that is approximately 2,7 units higher.</p>
+<p>High calorie food: People who often eat caloriedense food tend to have 1,93 units higher BMI than the baseline “no”.</p>
+<p>Age: Each extra year adds 0,32 units on BMI on average.</p>
+<p>Gender male: The estimate is -0,49 compared to baseline “female”, but the p-value shows that it’s not significant with gender and BMI when other variables are controlled for.</p>
+<p>Intercept: 4,54, the estimated BMI level when all numeric predictors are 0 and all categorical variables are baseline.</p>
 </section>
-<section id="hypothesis-tests-and-model-fit" class="level2">
-<h2 class="anchored" data-anchor-id="hypothesis-tests-and-model-fit">Hypothesis tests and model fit</h2>
-<p><em>To do: t-tests for coefficients, F-test, R² and RSE.</em></p>
+<section id="t-test-for-coefficients" class="level2">
+<h2 class="anchored" data-anchor-id="t-test-for-coefficients">T-test for coefficients</h2>
+<p>Individual t-tests show which predictors are statistically significant (p&lt;0,001). In our case it is</p>
+<ul>
+<li><p>Age</p></li>
+<li><p>Family history</p></li>
+<li><p>Caloriedense food</p></li>
+<li><p>Vegetable frequency</p>
+<p>However Male, Transport and Smoke are not statistically significant at p = 0,135, 0,274 and 0,778.</p></li>
+</ul>
+</section>
+<section id="f-test" class="level2">
+<h2 class="anchored" data-anchor-id="f-test">F-test</h2>
+<p>Tests if a minimum of one of all 19 variables helps to explain and predict BMI. The F-statistic is 71.8 on 19 and 1440 degrees of freedom. The p-value is extremely low (2,2x10^-16) we can reject the null hypothesis and the model as a whole is statistically significant.</p>
+</section>
+<section id="r2-and-adjusted-r2" class="level2">
+<h2 class="anchored" data-anchor-id="r2-and-adjusted-r2">R^2 and adjusted R^2</h2>
+<p>The model explains 48,65% of the variation in BMI in the training data (47,97% when adjusted for number of variables). This is a reasonable R^2 considering that we deliberately excluded height and weight.</p>
+</section>
+<section id="rse" class="level2">
+<h2 class="anchored" data-anchor-id="rse">RSE</h2>
+<p>Residual standard error measures the average dispersion (error) around the regression line, in the same units as BMI. On average the observed BMI deviates from the prediction by 5,67 BMI units.</p>
 </section>
 <section id="interaction-term" class="level2">
 <h2 class="anchored" data-anchor-id="interaction-term">Interaction term</h2>
-<p><em>To do: add one interaction and explain how the slope changes.</em></p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>lm_inter <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">update</span>(f, bmi <span class="sc">~</span> . <span class="sc">+</span> age<span class="sc">:</span>family_history), <span class="at">data =</span> train)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(lm_inter) <span class="sc">%&gt;%</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric), <span class="sc">~</span> <span class="fu">round</span>(.x, <span class="dv">3</span>))) <span class="sc">%&gt;%</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Term"</span>, <span class="st">"Estimate"</span>, <span class="st">"Std. Error"</span>, <span class="st">"t-stat"</span>, <span class="st">"p-value"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Term</th>
+<th style="text-align: right;">Estimate</th>
+<th style="text-align: right;">Std. Error</th>
+<th style="text-align: right;">t-stat</th>
+<th style="text-align: right;">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">1.790</td>
+<td style="text-align: right;">1.935</td>
+<td style="text-align: right;">0.925</td>
+<td style="text-align: right;">0.355</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">genderMale</td>
+<td style="text-align: right;">-0.542</td>
+<td style="text-align: right;">0.327</td>
+<td style="text-align: right;">-1.656</td>
+<td style="text-align: right;">0.098</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">age</td>
+<td style="text-align: right;">0.451</td>
+<td style="text-align: right;">0.061</td>
+<td style="text-align: right;">7.366</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">family_historyyes</td>
+<td style="text-align: right;">10.466</td>
+<td style="text-align: right;">1.525</td>
+<td style="text-align: right;">6.865</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">high_cal_foodyes</td>
+<td style="text-align: right;">1.888</td>
+<td style="text-align: right;">0.498</td>
+<td style="text-align: right;">3.792</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">veg_freq</td>
+<td style="text-align: right;">2.666</td>
+<td style="text-align: right;">0.270</td>
+<td style="text-align: right;">9.876</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">main_meals</td>
+<td style="text-align: right;">0.624</td>
+<td style="text-align: right;">0.192</td>
+<td style="text-align: right;">3.256</td>
+<td style="text-align: right;">0.001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">snackingSometimes</td>
+<td style="text-align: right;">2.904</td>
+<td style="text-align: right;">1.101</td>
+<td style="text-align: right;">2.639</td>
+<td style="text-align: right;">0.008</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">snackingFrequently</td>
+<td style="text-align: right;">-3.962</td>
+<td style="text-align: right;">1.181</td>
+<td style="text-align: right;">-3.354</td>
+<td style="text-align: right;">0.001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">snackingAlways</td>
+<td style="text-align: right;">-0.348</td>
+<td style="text-align: right;">1.440</td>
+<td style="text-align: right;">-0.242</td>
+<td style="text-align: right;">0.809</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">water</td>
+<td style="text-align: right;">0.348</td>
+<td style="text-align: right;">0.231</td>
+<td style="text-align: right;">1.510</td>
+<td style="text-align: right;">0.131</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">calorie_monitoryes</td>
+<td style="text-align: right;">-2.043</td>
+<td style="text-align: right;">0.726</td>
+<td style="text-align: right;">-2.814</td>
+<td style="text-align: right;">0.005</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">phys_activity</td>
+<td style="text-align: right;">-0.864</td>
+<td style="text-align: right;">0.176</td>
+<td style="text-align: right;">-4.904</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">screen_time</td>
+<td style="text-align: right;">-0.152</td>
+<td style="text-align: right;">0.234</td>
+<td style="text-align: right;">-0.649</td>
+<td style="text-align: right;">0.516</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">alcoholSometimes</td>
+<td style="text-align: right;">2.468</td>
+<td style="text-align: right;">0.345</td>
+<td style="text-align: right;">7.152</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">alcoholFrequently</td>
+<td style="text-align: right;">1.009</td>
+<td style="text-align: right;">0.864</td>
+<td style="text-align: right;">1.168</td>
+<td style="text-align: right;">0.243</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">transportAutomobile</td>
+<td style="text-align: right;">-4.435</td>
+<td style="text-align: right;">0.481</td>
+<td style="text-align: right;">-9.211</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">transportWalking</td>
+<td style="text-align: right;">-3.130</td>
+<td style="text-align: right;">0.948</td>
+<td style="text-align: right;">-3.302</td>
+<td style="text-align: right;">0.001</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">transportBike_Motorbike</td>
+<td style="text-align: right;">-1.701</td>
+<td style="text-align: right;">1.541</td>
+<td style="text-align: right;">-1.104</td>
+<td style="text-align: right;">0.270</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">smokeyes</td>
+<td style="text-align: right;">-0.178</td>
+<td style="text-align: right;">1.086</td>
+<td style="text-align: right;">-0.164</td>
+<td style="text-align: right;">0.870</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">age:family_historyyes</td>
+<td style="text-align: right;">-0.165</td>
+<td style="text-align: right;">0.065</td>
+<td style="text-align: right;">-2.553</td>
+<td style="text-align: right;">0.011</td>
+</tr>
+</tbody>
+</table>
+</div>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(lm_base, lm_inter) <span class="sc">%&gt;%</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tidy</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric), <span class="sc">~</span> <span class="fu">round</span>(.x, <span class="dv">3</span>))) <span class="sc">%&gt;%</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 79%">
+<col style="width: 4%">
+<col style="width: 3%">
+<col style="width: 1%">
+<col style="width: 3%">
+<col style="width: 4%">
+<col style="width: 3%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">term</th>
+<th style="text-align: right;">df.residual</th>
+<th style="text-align: right;">rss</th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">sumsq</th>
+<th style="text-align: right;">statistic</th>
+<th style="text-align: right;">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">bmi ~ gender + age + family_history + high_cal_food + veg_freq + main_meals + snacking + water + calorie_monitor + phys_activity + screen_time + alcohol + transport + smoke</td>
+<td style="text-align: right;">1440</td>
+<td style="text-align: right;">46233.35</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">bmi ~ gender + age + family_history + high_cal_food + veg_freq + main_meals + snacking + water + calorie_monitor + phys_activity + screen_time + alcohol + transport + smoke + age:family_history</td>
+<td style="text-align: right;">1439</td>
+<td style="text-align: right;">46024.93</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">208.421</td>
+<td style="text-align: right;">6.516</td>
+<td style="text-align: right;">0.011</td>
+</tr>
+</tbody>
+</table>
+</div>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glance</span>(lm_inter) <span class="sc">%&gt;%</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(r.squared, adj.r.squared, sigma, statistic, p.value, df.residual) <span class="sc">%&gt;%</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric), <span class="sc">~</span> <span class="fu">round</span>(.x, <span class="dv">4</span>))) <span class="sc">%&gt;%</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"R2"</span>, <span class="st">"Adj. R2"</span>, <span class="st">"RSE"</span>, <span class="st">"F-stat"</span>, <span class="st">"p-value"</span>, <span class="st">"Residual DF"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">R2</th>
+<th style="text-align: right;">Adj. R2</th>
+<th style="text-align: right;">RSE</th>
+<th style="text-align: right;">F-stat</th>
+<th style="text-align: right;">p-value</th>
+<th style="text-align: right;">Residual DF</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.4888</td>
+<td style="text-align: right;">0.4817</td>
+<td style="text-align: right;">5.6554</td>
+<td style="text-align: right;">68.7932</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1439</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The interaction with family history and age is statistically significant (p = 0,0108). For people without family history BMI increases by 0,451 units each year (baseline slope). For people with family history the age slope is only 0,286 units per year. This is because people with family history already start on a higher level baseline BMI when they’re young and therefore have a flatter curve. The ANOVA tells us that the interaction improves the model, R^2 increases and RSE decreases.</p>
 </section>
-<section id="knn-regression" class="level2">
-<h2 class="anchored" data-anchor-id="knn-regression">KNN regression</h2>
-<p><em>To do: KNN regression for several values of K (standardize predictors first), plot test MSE vs K.</em></p>
+<section id="knn" class="level2">
+<h2 class="anchored" data-anchor-id="knn">KNN</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>dummies <span class="ot">&lt;-</span> <span class="fu">dummyVars</span>(f, <span class="at">data =</span> train)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>X_train <span class="ot">&lt;-</span> <span class="fu">predict</span>(dummies, <span class="at">newdata =</span> train)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>X_test <span class="ot">&lt;-</span> <span class="fu">predict</span>(dummies, <span class="at">newdata =</span> test)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>preProc <span class="ot">&lt;-</span> <span class="fu">preProcess</span>(X_train, <span class="at">method =</span> <span class="fu">c</span>(<span class="st">"center"</span>, <span class="st">"scale"</span>))</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>X_train_scaled <span class="ot">&lt;-</span> <span class="fu">predict</span>(preProc, X_train)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>X_test_scaled <span class="ot">&lt;-</span> <span class="fu">predict</span>(preProc, X_test)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>k_values <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">50</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>knn_reg_results <span class="ot">&lt;-</span><span class="fu">tibble</span>(</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">K =</span> k_values, </span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">Test_RMSE =</span> <span class="fu">map_dbl</span>(k_values, <span class="cf">function</span>(k){</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    fit <span class="ot">&lt;-</span> <span class="fu">knn.reg</span>(<span class="at">train =</span> X_train_scaled, <span class="at">test =</span> X_test_scaled, <span class="at">y =</span> train<span class="sc">$</span>bmi, <span class="at">k =</span> k)</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sqrt</span>(<span class="fu">mean</span>((test<span class="sc">$</span>bmi <span class="sc">-</span> fit<span class="sc">$</span>pred)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>best_knn_reg <span class="ot">&lt;-</span> knn_reg_results <span class="sc">%&gt;%</span> <span class="fu">slice_min</span>(Test_RMSE, <span class="at">n =</span> <span class="dv">1</span>)</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>best_knn_reg <span class="sc">%&gt;%</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Test_RMSE =</span> <span class="fu">round</span>(Test_RMSE, <span class="dv">3</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Best K"</span>, <span class="st">"Test RMSE"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Best K</th>
+<th style="text-align: right;">Test RMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">3.634</td>
+</tr>
+</tbody>
+</table>
+</div>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(knn_reg_results, <span class="fu">aes</span>(<span class="at">x =</span> K, <span class="at">y =</span> Test_RMSE)) <span class="sc">+</span> </span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> <span class="st">"#89CFF0"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span> </span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> <span class="st">"#89CFF0"</span>) <span class="sc">+</span> </span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> best_knn_reg, <span class="at">color =</span> <span class="st">"#F4A6C0"</span>, <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span> </span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"KNN Regression: Test RMSE vs K"</span>, </span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="fu">paste0</span>(<span class="st">"Best K ="</span>, best_knn_reg<span class="sc">$</span>K, <span class="st">"(Test RMSE ="</span>, <span class="fu">round</span>(best_knn_reg<span class="sc">$</span>Test_RMSE, <span class="dv">3</span>), <span class="st">")"</span>),</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"K (Number of neighbours"</span>,</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Test RMSE (BMI)"</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span> </span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="regression_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
 </section>
 <section id="comparison" class="level2">
 <h2 class="anchored" data-anchor-id="comparison">Comparison</h2>
-<p><em>To do: test MSE of linear regression vs.&nbsp;best KNN. Which is better, and why?</em></p>
+<p>After dummy encoding the predictors from f and standardizing features using only the training set, we evaluated KNN regression across K=1, …, 50 on the test set. Test RMSE reaches its minimum at K = 6 with a test RMSE of 3,634 BMI units.</p>
+<ul>
+<li><p>Small K: predictors rely on on very few neighbors, leading to higher variance and a higher test error (around 4,2 at K=1)</p></li>
+<li><p>Optimal K (6): Balances flexibility and stability, achieving the lowest test error.</p></li>
+<li><p>Large K: Averaging over too many neighbors smooths out local patterns, increasing bias and pushing test RMSE upward towards 4,5.</p></li>
+</ul>
+<p>KNN regression achieves a lower error on the test set, suggesting non-linear relationships that neighborhood averaging captures well but regular linear regression does not.</p>
 
 
 </section>
