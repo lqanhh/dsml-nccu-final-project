@@ -10,6 +10,19 @@ execute:
 ---
 
 ```{r}
+# Set up
+library(MASS)      # lda, qda
+library(e1071)     # naiveBayes
+library(class)     # knn
+library(pROC)      # roc, auc
+library(knitr)     # kable
+
+# Factorize obese with "no" as baseline and "yes" as positive class
+train$obese <- factor(train$obese, levels = c("no", "yes"))
+test$obese  <- factor(test$obese,  levels = c("no", "yes"))
+```
+
+```{r}
 # Load the shared data (do not re-split)
 df <- readRDS("data/clean/obesity_clean.rds")
 train <- subset(df, set == "train")
@@ -23,11 +36,23 @@ f <- ~ gender + age + family_history + high_cal_food + veg_freq + main_meals +
 
 ## Goal
 
-*To do: one or two sentences. We classify whether a person is obese (yes/no).*
+Our goal is to predict whether an individual is obese (yes/no) using only eating habits and lifestyle factors, excluding direct anthropometric measurements (height, weight, bmi) to prevent data leakage. We fit and compare five classification models—Logistic Regression, LDA, QDA, Naive Bayes, and KNN—on the shared 70/30 train/test split.
 
 ## Logistic regression
 
-*To do: fit `glm(update(f, obese ~ .), family = binomial, data = train)`, interpret coefficients as odds ratios (e^β).*
+*To do: fit `glm(update(f, obese ~ .), family = binomial, data = train)`, interpret coefficients as odds ratios (e\^β).*
+
+```{r}
+fit_glm <- glm(update(f, obese ~ .), family = binomial, data = train)
+summary(fit_glm)
+
+# Bảng Odds Ratios (e^beta) và 95% CI
+or_table <- exp(cbind(OR = coef(fit_glm), confint.default(fit_glm)))
+kable(round(or_table, 3), caption = "Logistic Regression Odds Ratios (95% CI)")
+
+# Dự đoán xác suất trên tập test
+prob_glm <- predict(fit_glm, newdata = test, type = "response")
+```
 
 ## LDA, QDA and Naive Bayes
 
