@@ -186,48 +186,62 @@
     "href": "regression.html",
     "title": "Regression",
     "section": "",
-    "text": "Show code\n# Load the shared data (do not re-split)\ndf &lt;- readRDS(\"data/clean/obesity_clean.rds\")\ntrain &lt;- subset(df, set == \"train\")\ntest  &lt;- subset(df, set == \"test\")\n\n# Shared predictors (same for all models; never use height, weight, bmi, obesity_level)\nf &lt;- ~ gender + age + family_history + high_cal_food + veg_freq + main_meals +\n       snacking + water + calorie_monitor + phys_activity + screen_time +\n       alcohol + transport + smoke"
-  },
-  {
-    "objectID": "regression.html#goal",
-    "href": "regression.html#goal",
-    "title": "Regression",
-    "section": "Goal",
-    "text": "Goal\nTo do: one or two sentences. We predict BMI from eating habits and lifestyle."
+    "text": "Show code\n# Load the shared data (do not re-split)\ndf &lt;- readRDS(\"data/clean/obesity_clean.rds\")\ntrain &lt;- subset(df, set == \"train\")\ntest  &lt;- subset(df, set == \"test\")\n\n# Shared predictors (same for all models; never use height, weight, bmi, obesity_level)\nf &lt;- ~ gender + age + family_history + high_cal_food + veg_freq + main_meals +\n       snacking + water + calorie_monitor + phys_activity + screen_time +\n       alcohol + transport + smoke\nShow code\nlibrary(tidyverse)\nlibrary(caret)      # Bra för KNN \nlibrary(class)      # Klassisk knn() för klassifikation\nlibrary(FNN)        # Bra för knn.reg() (KNN-regression)\nlibrary(broom)      # modellsammanfattningar snygga för tabeller\nlibrary(knitr)"
   },
   {
     "objectID": "regression.html#linear-regression",
     "href": "regression.html#linear-regression",
     "title": "Regression",
     "section": "Linear regression",
-    "text": "Linear regression\nTo do: fit lm(update(f, bmi ~ .), data = train), show the summary, and interpret the main coefficients (baselines: Female, “no”, Public_Transportation)."
+    "text": "Linear regression\n\n\nShow code\nlm_base &lt;- lm(update(f, bmi ~ .), data = train)\ntidy(lm_base) %&gt;%\n  mutate(across(where(is.numeric), ~ round(.x, 3))) %&gt;%\n  kable(col.names = c(\"Term\", \"Estimate\", \"Std. Error\", \"t-stat\", \"p-value\"))\n\n\n\n\n\nTerm\nEstimate\nStd. Error\nt-stat\np-value\n\n\n\n\n(Intercept)\n4.536\n1.612\n2.813\n0.005\n\n\ngenderMale\n-0.489\n0.327\n-1.494\n0.135\n\n\nage\n0.318\n0.032\n9.886\n0.000\n\n\nfamily_historyyes\n6.738\n0.439\n15.361\n0.000\n\n\nhigh_cal_foodyes\n1.929\n0.499\n3.868\n0.000\n\n\nveg_freq\n2.705\n0.270\n10.014\n0.000\n\n\nmain_meals\n0.658\n0.192\n3.433\n0.001\n\n\nsnackingSometimes\n2.853\n1.102\n2.588\n0.010\n\n\nsnackingFrequently\n-4.009\n1.183\n-3.389\n0.001\n\n\nsnackingAlways\n-0.195\n1.441\n-0.136\n0.892\n\n\nwater\n0.369\n0.231\n1.598\n0.110\n\n\ncalorie_monitoryes\n-2.122\n0.727\n-2.919\n0.004\n\n\nphys_activity\n-0.843\n0.176\n-4.781\n0.000\n\n\nscreen_time\n-0.142\n0.235\n-0.607\n0.544\n\n\nalcoholSometimes\n2.372\n0.344\n6.901\n0.000\n\n\nalcoholFrequently\n1.139\n0.864\n1.318\n0.188\n\n\ntransportAutomobile\n-4.579\n0.479\n-9.557\n0.000\n\n\ntransportWalking\n-3.203\n0.949\n-3.375\n0.001\n\n\ntransportBike_Motorbike\n-1.688\n1.544\n-1.093\n0.274\n\n\nsmokeyes\n-0.307\n1.087\n-0.282\n0.778\n\n\n\n\n\nShow code\nglance(lm_base) %&gt;%\n  select(r.squared, adj.r.squared, sigma, statistic, p.value, df.residual) %&gt;%\n  mutate(across(where(is.numeric), ~ round(.x, 4))) %&gt;%\n  kable(col.names = c(\"R2\", \"Adj. R2\", \"RSE\", \"F-stat\", \"p-value\", \"Residual DF\"))\n\n\n\n\n\nR2\nAdj. R2\nRSE\nF-stat\np-value\nResidual DF\n\n\n\n\n0.4865\n0.4797\n5.6663\n71.7959\n0\n1440\n\n\n\n\n\nFamily history: People with family history of obesity have 6,74 units higher BMI than people without it and with very strong significance.\nVegetable frequency: An increase of one unit in veg_freq is associated with a BMI that is approximately 2,7 units higher.\nHigh calorie food: People who often eat caloriedense food tend to have 1,93 units higher BMI than the baseline “no”.\nAge: Each extra year adds 0,32 units on BMI on average.\nGender male: The estimate is -0,49 compared to baseline “female”, but the p-value shows that it’s not significant with gender and BMI when other variables are controlled for.\nIntercept: 4,54, the estimated BMI level when all numeric predictors are 0 and all categorical variables are baseline."
   },
   {
-    "objectID": "regression.html#hypothesis-tests-and-model-fit",
-    "href": "regression.html#hypothesis-tests-and-model-fit",
+    "objectID": "regression.html#t-test-for-coefficients",
+    "href": "regression.html#t-test-for-coefficients",
     "title": "Regression",
-    "section": "Hypothesis tests and model fit",
-    "text": "Hypothesis tests and model fit\nTo do: t-tests for coefficients, F-test, R² and RSE."
+    "section": "T-test for coefficients",
+    "text": "T-test for coefficients\nIndividual t-tests show which predictors are statistically significant (p&lt;0,001). In our case it is\n\nAge\nFamily history\nCaloriedense food\nVegetable frequency\nHowever Male, Transport and Smoke are not statistically significant at p = 0,135, 0,274 and 0,778."
+  },
+  {
+    "objectID": "regression.html#f-test",
+    "href": "regression.html#f-test",
+    "title": "Regression",
+    "section": "F-test",
+    "text": "F-test\nTests if a minimum of one of all 19 variables helps to explain and predict BMI. The F-statistic is 71.8 on 19 and 1440 degrees of freedom. The p-value is extremely low (2,2x10^-16) we can reject the null hypothesis and the model as a whole is statistically significant."
+  },
+  {
+    "objectID": "regression.html#r2-and-adjusted-r2",
+    "href": "regression.html#r2-and-adjusted-r2",
+    "title": "Regression",
+    "section": "R^2 and adjusted R^2",
+    "text": "R^2 and adjusted R^2\nThe model explains 48,65% of the variation in BMI in the training data (47,97% when adjusted for number of variables). This is a reasonable R^2 considering that we deliberately excluded height and weight."
+  },
+  {
+    "objectID": "regression.html#rse",
+    "href": "regression.html#rse",
+    "title": "Regression",
+    "section": "RSE",
+    "text": "RSE\nResidual standard error measures the average dispersion (error) around the regression line, in the same units as BMI. On average the observed BMI deviates from the prediction by 5,67 BMI units."
   },
   {
     "objectID": "regression.html#interaction-term",
     "href": "regression.html#interaction-term",
     "title": "Regression",
     "section": "Interaction term",
-    "text": "Interaction term\nTo do: add one interaction and explain how the slope changes."
+    "text": "Interaction term\n\n\nShow code\nlm_inter &lt;- lm(update(f, bmi ~ . + age:family_history), data = train)\n\ntidy(lm_inter) %&gt;%\n  mutate(across(where(is.numeric), ~ round(.x, 3))) %&gt;%\n  kable(col.names = c(\"Term\", \"Estimate\", \"Std. Error\", \"t-stat\", \"p-value\"))\n\n\n\n\n\nTerm\nEstimate\nStd. Error\nt-stat\np-value\n\n\n\n\n(Intercept)\n1.790\n1.935\n0.925\n0.355\n\n\ngenderMale\n-0.542\n0.327\n-1.656\n0.098\n\n\nage\n0.451\n0.061\n7.366\n0.000\n\n\nfamily_historyyes\n10.466\n1.525\n6.865\n0.000\n\n\nhigh_cal_foodyes\n1.888\n0.498\n3.792\n0.000\n\n\nveg_freq\n2.666\n0.270\n9.876\n0.000\n\n\nmain_meals\n0.624\n0.192\n3.256\n0.001\n\n\nsnackingSometimes\n2.904\n1.101\n2.639\n0.008\n\n\nsnackingFrequently\n-3.962\n1.181\n-3.354\n0.001\n\n\nsnackingAlways\n-0.348\n1.440\n-0.242\n0.809\n\n\nwater\n0.348\n0.231\n1.510\n0.131\n\n\ncalorie_monitoryes\n-2.043\n0.726\n-2.814\n0.005\n\n\nphys_activity\n-0.864\n0.176\n-4.904\n0.000\n\n\nscreen_time\n-0.152\n0.234\n-0.649\n0.516\n\n\nalcoholSometimes\n2.468\n0.345\n7.152\n0.000\n\n\nalcoholFrequently\n1.009\n0.864\n1.168\n0.243\n\n\ntransportAutomobile\n-4.435\n0.481\n-9.211\n0.000\n\n\ntransportWalking\n-3.130\n0.948\n-3.302\n0.001\n\n\ntransportBike_Motorbike\n-1.701\n1.541\n-1.104\n0.270\n\n\nsmokeyes\n-0.178\n1.086\n-0.164\n0.870\n\n\nage:family_historyyes\n-0.165\n0.065\n-2.553\n0.011\n\n\n\n\n\nShow code\nanova(lm_base, lm_inter) %&gt;%\n  tidy() %&gt;%\n  mutate(across(where(is.numeric), ~ round(.x, 3))) %&gt;%\n  kable()\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nterm\ndf.residual\nrss\ndf\nsumsq\nstatistic\np.value\n\n\n\n\nbmi ~ gender + age + family_history + high_cal_food + veg_freq + main_meals + snacking + water + calorie_monitor + phys_activity + screen_time + alcohol + transport + smoke\n1440\n46233.35\nNA\nNA\nNA\nNA\n\n\nbmi ~ gender + age + family_history + high_cal_food + veg_freq + main_meals + snacking + water + calorie_monitor + phys_activity + screen_time + alcohol + transport + smoke + age:family_history\n1439\n46024.93\n1\n208.421\n6.516\n0.011\n\n\n\n\n\nShow code\nglance(lm_inter) %&gt;%\n  select(r.squared, adj.r.squared, sigma, statistic, p.value, df.residual) %&gt;%\n  mutate(across(where(is.numeric), ~ round(.x, 4))) %&gt;%\n  kable(col.names = c(\"R2\", \"Adj. R2\", \"RSE\", \"F-stat\", \"p-value\", \"Residual DF\"))\n\n\n\n\n\nR2\nAdj. R2\nRSE\nF-stat\np-value\nResidual DF\n\n\n\n\n0.4888\n0.4817\n5.6554\n68.7932\n0\n1439\n\n\n\n\n\nThe interaction with family history and age is statistically significant (p = 0,0108). For people without family history BMI increases by 0,451 units each year (baseline slope). For people with family history the age slope is only 0,286 units per year. This is because people with family history already start on a higher level baseline BMI when they’re young and therefore have a flatter curve. The ANOVA tells us that the interaction improves the model, R^2 increases and RSE decreases."
   },
   {
-    "objectID": "regression.html#knn-regression",
-    "href": "regression.html#knn-regression",
+    "objectID": "regression.html#knn",
+    "href": "regression.html#knn",
     "title": "Regression",
-    "section": "KNN regression",
-    "text": "KNN regression\nTo do: KNN regression for several values of K (standardize predictors first), plot test MSE vs K."
+    "section": "KNN",
+    "text": "KNN\n\n\nShow code\ndummies &lt;- dummyVars(f, data = train)\nX_train &lt;- predict(dummies, newdata = train)\nX_test &lt;- predict(dummies, newdata = test)\n\npreProc &lt;- preProcess(X_train, method = c(\"center\", \"scale\"))\nX_train_scaled &lt;- predict(preProc, X_train)\nX_test_scaled &lt;- predict(preProc, X_test)\n\nk_values &lt;- 1:50\nknn_reg_results &lt;-tibble(\n  K = k_values, \n  Test_RMSE = map_dbl(k_values, function(k){\n    fit &lt;- knn.reg(train = X_train_scaled, test = X_test_scaled, y = train$bmi, k = k)\n    sqrt(mean((test$bmi - fit$pred)^2))\n  })\n)\n\nbest_knn_reg &lt;- knn_reg_results %&gt;% slice_min(Test_RMSE, n = 1)\nbest_knn_reg %&gt;%\n  mutate(Test_RMSE = round(Test_RMSE, 3)) %&gt;%\n  kable(col.names = c(\"Best K\", \"Test RMSE\"))\n\n\n\n\n\nBest K\nTest RMSE\n\n\n\n\n6\n3.634\n\n\n\n\n\nShow code\nggplot(knn_reg_results, aes(x = K, y = Test_RMSE)) + \n  geom_line(color = \"#89CFF0\", linewidth = 1) + \n  geom_point(color = \"#89CFF0\") + \n  geom_point(data = best_knn_reg, color = \"#F4A6C0\", size = 3.5) + \n  labs(\n    title = \"KNN Regression: Test RMSE vs K\", \n    subtitle = paste0(\"Best K =\", best_knn_reg$K, \"(Test RMSE =\", round(best_knn_reg$Test_RMSE, 3), \")\"),\n    x = \"K (Number of neighbours\",\n    y = \"Test RMSE (BMI)\"\n  ) + \n  theme_minimal()"
   },
   {
     "objectID": "regression.html#comparison",
     "href": "regression.html#comparison",
     "title": "Regression",
     "section": "Comparison",
-    "text": "Comparison\nTo do: test MSE of linear regression vs. best KNN. Which is better, and why?"
+    "text": "Comparison\nAfter dummy encoding the predictors from f and standardizing features using only the training set, we evaluated KNN regression across K=1, …, 50 on the test set. Test RMSE reaches its minimum at K = 6 with a test RMSE of 3,634 BMI units.\n\nSmall K: predictors rely on on very few neighbors, leading to higher variance and a higher test error (around 4,2 at K=1)\nOptimal K (6): Balances flexibility and stability, achieving the lowest test error.\nLarge K: Averaging over too many neighbors smooths out local patterns, increasing bias and pushing test RMSE upward towards 4,5.\n\nKNN regression achieves a lower error on the test set, suggesting non-linear relationships that neighborhood averaging captures well but regular linear regression does not."
   }
 ]
