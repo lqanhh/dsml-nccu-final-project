@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -77,7 +77,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-445b8638c3d06994fee0907d791121c4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
@@ -109,6 +109,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -206,48 +235,539 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load the shared data (do not re-split)</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/clean/obesity_clean.rds"</span>)</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>train <span class="ot">&lt;-</span> <span class="fu">subset</span>(df, set <span class="sc">==</span> <span class="st">"train"</span>)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>test  <span class="ot">&lt;-</span> <span class="fu">subset</span>(df, set <span class="sc">==</span> <span class="st">"test"</span>)</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Shared predictors (same for all models; never use height, weight, bmi, obesity_level)</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="er">~</span> gender <span class="sc">+</span> age <span class="sc">+</span> family_history <span class="sc">+</span> high_cal_food <span class="sc">+</span> veg_freq <span class="sc">+</span> main_meals <span class="sc">+</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>       snacking <span class="sc">+</span> water <span class="sc">+</span> calorie_monitor <span class="sc">+</span> phys_activity <span class="sc">+</span> screen_time <span class="sc">+</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>       alcohol <span class="sc">+</span> transport <span class="sc">+</span> smoke</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Set up</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(MASS)   <span class="co"># lda, qda</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(e1071)  <span class="co"># naiveBayes</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(class)  <span class="co"># knn</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load the shared data (do not re-split)</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/clean/obesity_clean.rds"</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>train <span class="ot">&lt;-</span> <span class="fu">subset</span>(df, set <span class="sc">==</span> <span class="st">"train"</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>test  <span class="ot">&lt;-</span> <span class="fu">subset</span>(df, set <span class="sc">==</span> <span class="st">"test"</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Shared predictors (same for all models; never use height, weight, bmi, obesity_level)</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="er">~</span> gender <span class="sc">+</span> age <span class="sc">+</span> family_history <span class="sc">+</span> high_cal_food <span class="sc">+</span> veg_freq <span class="sc">+</span> main_meals <span class="sc">+</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>       snacking <span class="sc">+</span> water <span class="sc">+</span> calorie_monitor <span class="sc">+</span> phys_activity <span class="sc">+</span> screen_time <span class="sc">+</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>       alcohol <span class="sc">+</span> transport <span class="sc">+</span> smoke</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Factorize obese with "no" as baseline and "yes" as positive class</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>train<span class="sc">$</span>obese <span class="ot">&lt;-</span> <span class="fu">factor</span>(train<span class="sc">$</span>obese, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"no"</span>, <span class="st">"yes"</span>))</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>test<span class="sc">$</span>obese  <span class="ot">&lt;-</span> <span class="fu">factor</span>(test<span class="sc">$</span>obese,  <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"no"</span>, <span class="st">"yes"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <section id="goal" class="level2">
 <h2 class="anchored" data-anchor-id="goal">Goal</h2>
-<p><em>To do: one or two sentences. We classify whether a person is obese (yes/no).</em></p>
+<p>Our goal is to predict whether an individual is obese (<code>yes</code>/<code>no</code>) using only eating habits and lifestyle predictors, excluding direct anthropometric measurements (<code>height</code>, <code>weight</code>, <code>bmi</code>, and <code>obesity_level</code>) to prevent data leakage. We fit and compare five classification models—Logistic Regression, LDA, QDA, Naive Bayes, and KNN—on the shared 70/30 train/test split.</p>
 </section>
 <section id="logistic-regression" class="level2">
 <h2 class="anchored" data-anchor-id="logistic-regression">Logistic regression</h2>
-<p><em>To do: fit <code>glm(update(f, obese ~ .), family = binomial, data = train)</code>, interpret coefficients as odds ratios (e^β).</em></p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>glm.fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">update</span>(f, obese <span class="sc">~</span> .), <span class="at">family =</span> binomial, <span class="at">data =</span> train)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(glm.fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+glm(formula = update(f, obese ~ .), family = binomial, data = train)
+
+Coefficients:
+                          Estimate Std. Error z value Pr(&gt;|z|)    
+(Intercept)             -23.840746 375.770362  -0.063 0.949412    
+genderMale               -0.094733   0.149899  -0.632 0.527400    
+age                       0.085848   0.014830   5.789 7.09e-09 ***
+family_historyyes         3.301001   0.406468   8.121 4.62e-16 ***
+high_cal_foodyes          2.066779   0.316256   6.535 6.35e-11 ***
+veg_freq                  0.551695   0.126494   4.361 1.29e-05 ***
+main_meals                0.183535   0.090500   2.028 0.042560 *  
+snackingSometimes        15.701162 375.769651   0.042 0.966671    
+snackingFrequently       12.521955 375.769899   0.033 0.973417    
+snackingAlways           14.506538 375.770043   0.039 0.969205    
+water                    -0.019315   0.107158  -0.180 0.856961    
+calorie_monitoryes       -2.919560   1.048506  -2.784 0.005361 ** 
+phys_activity            -0.272250   0.081474  -3.342 0.000833 ***
+screen_time              -0.006464   0.104404  -0.062 0.950633    
+alcoholSometimes          0.269816   0.155438   1.736 0.082592 .  
+alcoholFrequently        -0.614403   0.422906  -1.453 0.146275    
+transportAutomobile      -1.280428   0.211224  -6.062 1.34e-09 ***
+transportWalking         -2.026019   0.670094  -3.023 0.002499 ** 
+transportBike_Motorbike  -0.817672   1.108865  -0.737 0.460882    
+smokeyes                  0.660730   0.569798   1.160 0.246217    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 2017.1  on 1459  degrees of freedom
+Residual deviance: 1336.8  on 1440  degrees of freedom
+AIC: 1376.8
+
+Number of Fisher Scoring iterations: 15</code></pre>
+</div>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Odds Ratios table (e^beta) and 95% confidence interval</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>or.table <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Beta =</span> <span class="fu">coef</span>(glm.fit),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">OR   =</span> <span class="fu">exp</span>(<span class="fu">coef</span>(glm.fit)),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">exp</span>(<span class="fu">confint.default</span>(glm.fit))</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">round</span>(or.table, <span class="dv">3</span>), <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Beta"</span>, <span class="st">"Odds Ratio (e^β)"</span>, <span class="st">"2.5%"</span>, <span class="st">"97.5%"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Beta</th>
+<th style="text-align: right;">Odds Ratio (e^β)</th>
+<th style="text-align: right;">2.5%</th>
+<th style="text-align: right;">97.5%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">-23.841</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">Inf</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">genderMale</td>
+<td style="text-align: right;">-0.095</td>
+<td style="text-align: right;">0.910</td>
+<td style="text-align: right;">0.678</td>
+<td style="text-align: right;">1.220</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">age</td>
+<td style="text-align: right;">0.086</td>
+<td style="text-align: right;">1.090</td>
+<td style="text-align: right;">1.058</td>
+<td style="text-align: right;">1.122</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">family_historyyes</td>
+<td style="text-align: right;">3.301</td>
+<td style="text-align: right;">27.140</td>
+<td style="text-align: right;">12.235</td>
+<td style="text-align: right;">60.199</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">high_cal_foodyes</td>
+<td style="text-align: right;">2.067</td>
+<td style="text-align: right;">7.899</td>
+<td style="text-align: right;">4.250</td>
+<td style="text-align: right;">14.682</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">veg_freq</td>
+<td style="text-align: right;">0.552</td>
+<td style="text-align: right;">1.736</td>
+<td style="text-align: right;">1.355</td>
+<td style="text-align: right;">2.225</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">main_meals</td>
+<td style="text-align: right;">0.184</td>
+<td style="text-align: right;">1.201</td>
+<td style="text-align: right;">1.006</td>
+<td style="text-align: right;">1.435</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">snackingSometimes</td>
+<td style="text-align: right;">15.701</td>
+<td style="text-align: right;">6590649.429</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">Inf</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">snackingFrequently</td>
+<td style="text-align: right;">12.522</td>
+<td style="text-align: right;">274293.803</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">Inf</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">snackingAlways</td>
+<td style="text-align: right;">14.507</td>
+<td style="text-align: right;">1995765.261</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">Inf</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">water</td>
+<td style="text-align: right;">-0.019</td>
+<td style="text-align: right;">0.981</td>
+<td style="text-align: right;">0.795</td>
+<td style="text-align: right;">1.210</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">calorie_monitoryes</td>
+<td style="text-align: right;">-2.920</td>
+<td style="text-align: right;">0.054</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: right;">0.421</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">phys_activity</td>
+<td style="text-align: right;">-0.272</td>
+<td style="text-align: right;">0.762</td>
+<td style="text-align: right;">0.649</td>
+<td style="text-align: right;">0.894</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">screen_time</td>
+<td style="text-align: right;">-0.006</td>
+<td style="text-align: right;">0.994</td>
+<td style="text-align: right;">0.810</td>
+<td style="text-align: right;">1.219</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">alcoholSometimes</td>
+<td style="text-align: right;">0.270</td>
+<td style="text-align: right;">1.310</td>
+<td style="text-align: right;">0.966</td>
+<td style="text-align: right;">1.776</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">alcoholFrequently</td>
+<td style="text-align: right;">-0.614</td>
+<td style="text-align: right;">0.541</td>
+<td style="text-align: right;">0.236</td>
+<td style="text-align: right;">1.239</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">transportAutomobile</td>
+<td style="text-align: right;">-1.280</td>
+<td style="text-align: right;">0.278</td>
+<td style="text-align: right;">0.184</td>
+<td style="text-align: right;">0.420</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">transportWalking</td>
+<td style="text-align: right;">-2.026</td>
+<td style="text-align: right;">0.132</td>
+<td style="text-align: right;">0.035</td>
+<td style="text-align: right;">0.490</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">transportBike_Motorbike</td>
+<td style="text-align: right;">-0.818</td>
+<td style="text-align: right;">0.441</td>
+<td style="text-align: right;">0.050</td>
+<td style="text-align: right;">3.879</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">smokeyes</td>
+<td style="text-align: right;">0.661</td>
+<td style="text-align: right;">1.936</td>
+<td style="text-align: right;">0.634</td>
+<td style="text-align: right;">5.915</td>
+</tr>
+</tbody>
+</table>
+</div>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Predict probability on test data</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>glm.probs <span class="ot">&lt;-</span> <span class="fu">predict</span>(glm.fit, test, <span class="at">type =</span> <span class="st">"response"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>We fit a logistic regression model predicting the log-odds of obesity (<code>obese = "yes"</code> vs.&nbsp;<code>"no"</code>). Exponentiating the estimated coefficients (<span class="math inline">\(e^\beta\)</span>) gives the <strong>odds ratios (OR)</strong>, holding all other predictors constant: - <strong>Strong positive predictors (<span class="math inline">\(\text{OR} &gt; 1\)</span>)</strong>: Having a family history of overweight (<code>family_historyyes</code>, <span class="math inline">\(\hat{\beta} = 3.301\)</span>, <span class="math inline">\(\text{OR} \approx 27.14\)</span>, <span class="math inline">\(p &lt; 0.001\)</span>) and frequently eating high-calorie food (<code>high_cal_foodyes</code>, <span class="math inline">\(\hat{\beta} = 2.067\)</span>, <span class="math inline">\(\text{OR} \approx 7.90\)</span>, <span class="math inline">\(p &lt; 0.001\)</span>) are associated with substantially higher odds of obesity. Older age (<span class="math inline">\(\hat{\beta} = 0.086\)</span>, <span class="math inline">\(\text{OR} \approx 1.09\)</span>, <span class="math inline">\(p &lt; 0.001\)</span>), higher vegetable intake frequency (<code>veg_freq</code>, <span class="math inline">\(\hat{\beta} = 0.552\)</span>, <span class="math inline">\(\text{OR} \approx 1.74\)</span>, <span class="math inline">\(p &lt; 0.001\)</span>), and more main meals per day (<code>main_meals</code>, <span class="math inline">\(\hat{\beta} = 0.184\)</span>, <span class="math inline">\(\text{OR} \approx 1.20\)</span>, <span class="math inline">\(p = 0.043\)</span>) also show positive associations. - <strong>Protective predictors (<span class="math inline">\(\text{OR} &lt; 1\)</span>)</strong>: Monitoring daily calories (<code>calorie_monitoryes</code>, <span class="math inline">\(\hat{\beta} = -2.920\)</span>, <span class="math inline">\(\text{OR} \approx 0.054\)</span>, <span class="math inline">\(p = 0.005\)</span>) and higher physical activity (<code>phys_activity</code>, <span class="math inline">\(\hat{\beta} = -0.272\)</span>, <span class="math inline">\(\text{OR} \approx 0.76\)</span>, <span class="math inline">\(p &lt; 0.001\)</span>) significantly reduce the odds of obesity. Compared to public transportation, commuting by automobile (<span class="math inline">\(\text{OR} \approx 0.28\)</span>, <span class="math inline">\(p &lt; 0.001\)</span>) or walking (<span class="math inline">\(\text{OR} \approx 0.13\)</span>, <span class="math inline">\(p = 0.002\)</span>) is also associated with lower odds. - <strong>Quasi-complete separation note</strong>: The snacking coefficients exhibit unusually large standard errors (<span class="math inline">\(\approx 375.77\)</span>, <span class="math inline">\(p &gt; 0.96\)</span>). This occurs because 0 obese individuals in the training set fall into the baseline <code>snacking = "no"</code> category, leading to separation where maximum likelihood estimates become unstable.</p>
 </section>
 <section id="lda-qda-and-naive-bayes" class="level2">
 <h2 class="anchored" data-anchor-id="lda-qda-and-naive-bayes">LDA, QDA and Naive Bayes</h2>
-<p><em>To do: fit each model on the training set.</em></p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit the three models on the training set</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>lda.fit <span class="ot">&lt;-</span> <span class="fu">lda</span>(<span class="fu">update</span>(f, obese <span class="sc">~</span> .), <span class="at">data =</span> train)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>qda.fit <span class="ot">&lt;-</span> <span class="fu">qda</span>(<span class="fu">update</span>(f, obese <span class="sc">~</span> . <span class="sc">-</span> snacking), <span class="at">data =</span> train) <span class="co"># preventing rank deficiency</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>nb.fit  <span class="ot">&lt;-</span> <span class="fu">naiveBayes</span>(<span class="fu">update</span>(f, obese <span class="sc">~</span> .), <span class="at">data =</span> train)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Posterior probability for "yes" on the test set</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>lda.probs <span class="ot">&lt;-</span> <span class="fu">predict</span>(lda.fit, test)<span class="sc">$</span>posterior[, <span class="st">"yes"</span>]</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>qda.probs <span class="ot">&lt;-</span> <span class="fu">predict</span>(qda.fit, test)<span class="sc">$</span>posterior[, <span class="st">"yes"</span>]</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>nb.probs  <span class="ot">&lt;-</span> <span class="fu">predict</span>(nb.fit,  test, <span class="at">type =</span> <span class="st">"raw"</span>)[, <span class="st">"yes"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>We fit three generative classifiers on the training set: Linear Discriminant Analysis (LDA), Quadratic Discriminant Analysis (QDA), and Naive Bayes. Because QDA estimates a separate covariance matrix <span class="math inline">\(\Sigma_k\)</span> for each class and 0 obese observations belong to the baseline <code>snacking = "no"</code> level, the resulting dummy variables are linearly dependent within the <code>"yes"</code> group, causing rank deficiency. Accordingly, <code>snacking</code> is excluded from the QDA formula while retained in LDA (which pools a shared <span class="math inline">\(\Sigma\)</span> across classes) and Naive Bayes (which assumes conditional independence across predictors).</p>
 </section>
 <section id="knn" class="level2">
 <h2 class="anchored" data-anchor-id="knn">KNN</h2>
-<p><em>To do: standardize predictors, try several values of K, plot test error vs K.</em></p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Turn predictors into matrix (excluding Intercept)</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>train.X.raw <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(f, <span class="at">data =</span> train)[, <span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>test.X.raw  <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(f, <span class="at">data =</span> test)[, <span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Standardize by mean and SD of the training set (preventing data leakage from test)</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>train.X <span class="ot">&lt;-</span> <span class="fu">scale</span>(train.X.raw)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>test.X  <span class="ot">&lt;-</span> <span class="fu">scale</span>(test.X.raw,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>                 <span class="at">center =</span> <span class="fu">attr</span>(train.X, <span class="st">"scaled:center"</span>),</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>                 <span class="at">scale  =</span> <span class="fu">attr</span>(train.X, <span class="st">"scaled:scale"</span>))</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>train.Y <span class="ot">&lt;-</span> train<span class="sc">$</span>obese</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>test.Y  <span class="ot">&lt;-</span> test<span class="sc">$</span>obese</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Test various K and calculate test error rate</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>k_vals  <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">7</span>, <span class="dv">9</span>, <span class="dv">11</span>, <span class="dv">15</span>, <span class="dv">21</span>, <span class="dv">31</span>, <span class="dv">41</span>)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>knn.err <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="fu">length</span>(k_vals))</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_along</span>(k_vals)) {</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>  knn.pred <span class="ot">&lt;-</span> <span class="fu">knn</span>(train.X, test.X, train.Y, <span class="at">k =</span> k_vals[i])</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>  knn.err[i] <span class="ot">&lt;-</span> <span class="fu">mean</span>(knn.pred <span class="sc">!=</span> test.Y)</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot Test Error vs K</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(k_vals, knn.err, <span class="at">type =</span> <span class="st">"b"</span>, <span class="at">pch =</span> <span class="dv">19</span>,</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"K"</span>, <span class="at">ylab =</span> <span class="st">"Test Error Rate"</span>,</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">"KNN Classification: Test Error vs. K"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="classification_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rerun with best K and take P("yes") to plot ROC/AUC</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>best_k <span class="ot">&lt;-</span> k_vals[<span class="fu">which.min</span>(knn.err)]</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>knn.best <span class="ot">&lt;-</span> <span class="fu">knn</span>(train.X, test.X, train.Y, <span class="at">k =</span> best_k, <span class="at">prob =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>win.prob <span class="ot">&lt;-</span> <span class="fu">attr</span>(knn.best, <span class="st">"prob"</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>knn.probs <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(knn.best <span class="sc">==</span> <span class="st">"yes"</span>, win.prob, <span class="dv">1</span> <span class="sc">-</span> win.prob)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>All predictors are converted to numeric dummy variables and standardized using the training set mean and standard deviation so that features on larger scales do not dominate Euclidean distances. Evaluating <span class="math inline">\(K \in \{1, 3, 5, 7, 9, 11, 15, 21, 31, 41\}\)</span>, the test error rate is minimized at <span class="math inline">\(K = 1\)</span>, achieving a test error rate of <strong>10.21%</strong>. As <span class="math inline">\(K\)</span> increases beyond 11, the test error rises steadily toward 19% at <span class="math inline">\(K = 41\)</span>, indicating that excessive smoothing (higher bias) degrades performance and that the true decision boundary separating obese and non-obese lifestyle profiles is highly localized and non-linear.</p>
 </section>
 <section id="model-evaluation-test-set" class="level2">
 <h2 class="anchored" data-anchor-id="model-evaluation-test-set">Model evaluation (test set)</h2>
-<p><em>To do: confusion matrix, error rate, false positive rate and false negative rate for each model.</em></p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>eval_clf <span class="ot">&lt;-</span> <span class="cf">function</span>(probs, actual, <span class="at">threshold =</span> <span class="fl">0.5</span>) {</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  pred <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">ifelse</span>(probs <span class="sc">&gt;=</span> threshold, <span class="st">"yes"</span>, <span class="st">"no"</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"no"</span>, <span class="st">"yes"</span>))</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  cm <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="at">Predicted =</span> pred, <span class="at">Actual =</span> actual)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  TP <span class="ot">&lt;-</span> cm[<span class="st">"yes"</span>, <span class="st">"yes"</span>]</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  FP <span class="ot">&lt;-</span> cm[<span class="st">"yes"</span>, <span class="st">"no"</span>]</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  TN <span class="ot">&lt;-</span> cm[<span class="st">"no"</span>,  <span class="st">"no"</span>]</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  FN <span class="ot">&lt;-</span> cm[<span class="st">"no"</span>,  <span class="st">"yes"</span>]</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  err <span class="ot">&lt;-</span> <span class="fu">mean</span>(pred <span class="sc">!=</span> actual)</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  fpr <span class="ot">&lt;-</span> FP <span class="sc">/</span> (FP <span class="sc">+</span> TN)</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>  fnr <span class="ot">&lt;-</span> FN <span class="sc">/</span> (FN <span class="sc">+</span> TP)</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">cm =</span> cm, <span class="at">error =</span> err, <span class="at">fpr =</span> fpr, <span class="at">fnr =</span> fnr)</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>probs_list <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Logistic Regression"</span> <span class="ot">=</span> glm.probs,</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>  <span class="st">"LDA"</span>                 <span class="ot">=</span> lda.probs,</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>  <span class="st">"QDA"</span>                 <span class="ot">=</span> qda.probs,</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Naive Bayes"</span>         <span class="ot">=</span> nb.probs,</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>  <span class="st">"KNN (Best K)"</span>        <span class="ot">=</span> knn.probs</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">lapply</span>(probs_list, eval_clf, <span class="at">actual =</span> test.Y)</span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Print Confusion Matrix for each model </span></span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (m <span class="cf">in</span> <span class="fu">names</span>(results)) {</span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">###"</span>, m, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(results[[m]]<span class="sc">$</span>cm)</span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+### Logistic Regression 
+         Actual
+Predicted  no yes
+      no  231  35
+      yes 104 257
+
+### LDA 
+         Actual
+Predicted  no yes
+      no  237  37
+      yes  98 255
+
+### QDA 
+         Actual
+Predicted  no yes
+      no  192   9
+      yes 143 283
+
+### Naive Bayes 
+         Actual
+Predicted  no yes
+      no  241  46
+      yes  94 246
+
+### KNN (Best K) 
+         Actual
+Predicted  no yes
+      no  295  24
+      yes  40 268</code></pre>
+</div>
+</div>
+<p>At the default 0.50 probability threshold on the test set (<span class="math inline">\(n = 627\)</span>: 335 <code>"no"</code>, 292 <code>"yes"</code>): - <strong>KNN (Best K)</strong> achieves the lowest overall error rate <strong>(0.1021)</strong>, misclassifying only 40 non-obese and 24 obese individuals, with both low false positive rate <strong>(FPR = 0.1194)</strong> and low false negative rate <strong>(FNR = 0.0822)</strong>. - <strong>LDA (0.2153), Logistic Regression (0.2217), and Naive Bayes (0.2233)</strong> perform similarly, with moderate FPRs <strong>(0.2806–0.3104)</strong> and FNRs <strong>(0.1199–0.1575)</strong>. - <strong>QDA</strong> produces the lowest FNR (<strong>0.0308</strong>, missing only 9 obese individuals) but suffers from a high FPR (<strong>0.4269</strong>, 143 false alarms), resulting in the highest overall error rate (<strong>0.2424</strong>).</p>
 </section>
 <section id="roc-curve-and-auc" class="level2">
 <h2 class="anchored" data-anchor-id="roc-curve-and-auc">ROC curve and AUC</h2>
-<p><em>To do: ROC curves and AUC for each model.</em></p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>calc_roc <span class="ot">&lt;-</span> <span class="cf">function</span>(probs, actual) {</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  y <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(actual <span class="sc">==</span> <span class="st">"yes"</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  ord <span class="ot">&lt;-</span> <span class="fu">order</span>(probs, <span class="at">decreasing =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  y_ord <span class="ot">&lt;-</span> y[ord]</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  tpr <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">cumsum</span>(y_ord) <span class="sc">/</span> <span class="fu">sum</span>(y_ord))</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  fpr <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">cumsum</span>(<span class="dv">1</span> <span class="sc">-</span> y_ord) <span class="sc">/</span> <span class="fu">sum</span>(<span class="dv">1</span> <span class="sc">-</span> y_ord))</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  auc <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">diff</span>(fpr) <span class="sc">*</span> (<span class="fu">head</span>(tpr, <span class="sc">-</span><span class="dv">1</span>) <span class="sc">+</span> <span class="fu">tail</span>(tpr, <span class="sc">-</span><span class="dv">1</span>)) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">fpr =</span> fpr, <span class="at">tpr =</span> tpr, <span class="at">auc =</span> auc)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>roc_list <span class="ot">&lt;-</span> <span class="fu">lapply</span>(probs_list, calc_roc, <span class="at">actual =</span> test.Y)</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"#E74C3C"</span>, <span class="st">"#3498DB"</span>, <span class="st">"#2ECC71"</span>, <span class="st">"#9B59B6"</span>, <span class="st">"#F39C12"</span>)</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(roc_list[[<span class="dv">1</span>]]<span class="sc">$</span>fpr, roc_list[[<span class="dv">1</span>]]<span class="sc">$</span>tpr, <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">col =</span> cols[<span class="dv">1</span>], <span class="at">lwd =</span> <span class="dv">2</span>,</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"False Positive Rate"</span>, <span class="at">ylab =</span> <span class="st">"True Positive Rate"</span>,</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">"ROC Curves on Test Set"</span>)</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"gray60"</span>)</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span><span class="fu">length</span>(roc_list)) {</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lines</span>(roc_list[[i]]<span class="sc">$</span>fpr, roc_list[[i]]<span class="sc">$</span>tpr, <span class="at">col =</span> cols[i], <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>auc_vals <span class="ot">&lt;-</span> <span class="fu">sapply</span>(roc_list, <span class="cf">function</span>(x) x<span class="sc">$</span>auc)</span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"bottomright"</span>,</span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>       <span class="at">legend =</span> <span class="fu">paste0</span>(<span class="fu">names</span>(roc_list), <span class="st">" (AUC = "</span>, <span class="fu">round</span>(auc_vals, <span class="dv">3</span>), <span class="st">")"</span>),</span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>       <span class="at">col =</span> cols, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">cex =</span> <span class="fl">0.7</span>, <span class="at">inset =</span> <span class="fl">0.02</span>, <span class="at">bty =</span> <span class="st">"n"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="classification_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Evaluating performance across all possible classification thresholds, <strong>QDA achieves the highest AUC (0.8979)</strong>, followed closely by <strong>Logistic Regression (0.8685), LDA (0.8638)</strong>, and <strong>Naive Bayes (0.8589)</strong>. Interestingly, although <strong>KNN</strong> has the lowest test error at threshold 0.50, it records the lowest <strong>AUC (0.8430)</strong>. As shown in the ROC plot, KNN’s curve rises sharply in discrete steps rather than smoothly because with \(K = 1\), KNN produces binary probability estimates (0 or 1), resulting in a single piecewise-linear corner rather than a smooth curve, limiting its ranking resolution across extreme thresholds.</p>
 </section>
 <section id="threshold" class="level2">
 <h2 class="anchored" data-anchor-id="threshold">Threshold</h2>
-<p><em>To do: how do the error rates change if we move the threshold away from 0.5?</em></p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>thresh_seq <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="fl">0.05</span>, <span class="fl">0.95</span>, <span class="at">by =</span> <span class="fl">0.05</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>thresh_df <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(thresh_seq, <span class="cf">function</span>(t) {</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">eval_clf</span>(glm.probs, test.Y, <span class="at">threshold =</span> t)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Threshold =</span> t, <span class="at">Error =</span> r<span class="sc">$</span>error, <span class="at">FPR =</span> r<span class="sc">$</span>fpr, <span class="at">FNR =</span> r<span class="sc">$</span>fnr)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(thresh_df<span class="sc">$</span>Threshold, thresh_df<span class="sc">$</span>Error, <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"Threshold"</span>, <span class="at">ylab =</span> <span class="st">"Error Rate"</span>,</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">"Error Rate, FPR, and FNR vs. Threshold (Logistic Regression)"</span>,</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>     <span class="at">cex.main =</span> <span class="fl">0.95</span>)</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(thresh_df<span class="sc">$</span>Threshold, thresh_df<span class="sc">$</span>FPR, <span class="at">col =</span> <span class="st">"darkorange"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(thresh_df<span class="sc">$</span>Threshold, thresh_df<span class="sc">$</span>FNR, <span class="at">col =</span> <span class="st">"steelblue"</span>,  <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="fl">0.5</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"gray50"</span>)</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"topleft"</span>, <span class="at">legend =</span> <span class="fu">c</span>(<span class="st">"Overall Error"</span>, <span class="st">"False Positive"</span>, <span class="st">"False Negative"</span>),</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>       <span class="at">col =</span> <span class="fu">c</span>(<span class="st">"black"</span>, <span class="st">"darkorange"</span>, <span class="st">"steelblue"</span>), <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">cex =</span> <span class="fl">0.8</span>, <span class="at">bty =</span> <span class="st">"n"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="classification_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Moving the classification threshold away from 0.50 for Logistic Regression illustrates the direct trade-off between <strong>FPR</strong> and <strong>FNR</strong>: - <strong>Lowering the threshold below 0.50</strong> (e.g., to 0.30–0.40) makes the classifier more aggressive in predicting <code>"yes"</code>, driving <strong>FNR down toward 0</strong> while increasing <strong>FPR</strong> to roughly 0.35–0.40, leaving overall error nearly flat around 0.21. - <strong>Raising the threshold above 0.50</strong> reduces false alarms (<strong>FPR</strong> drops toward 0) at the cost of a steep rise in <strong>FNR</strong> (exceeding 0.40 around threshold 0.70 and approaching 1.0 at 0.90), which sharply increases overall error.</p>
+<p>In a health screening context where failing to identify an obese individual (false negative) is costlier than a false alarm, a slightly lower threshold (around <strong>0.35–0.40</strong>) is preferable to minimize FNR without sacrificing overall accuracy.</p>
 </section>
 <section id="comparison" class="level2">
 <h2 class="anchored" data-anchor-id="comparison">Comparison</h2>
-<p><em>To do: summary table of all models. Which works best, and why?</em></p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>summary_tbl <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Model      =</span> <span class="fu">names</span>(results),</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Error_Rate =</span> <span class="fu">round</span>(<span class="fu">sapply</span>(results, <span class="cf">function</span>(x) x<span class="sc">$</span>error), <span class="dv">4</span>),</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">FPR        =</span> <span class="fu">round</span>(<span class="fu">sapply</span>(results, <span class="cf">function</span>(x) x<span class="sc">$</span>fpr),   <span class="dv">4</span>),</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">FNR        =</span> <span class="fu">round</span>(<span class="fu">sapply</span>(results, <span class="cf">function</span>(x) x<span class="sc">$</span>fnr),   <span class="dv">4</span>),</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">AUC        =</span> <span class="fu">round</span>(auc_vals, <span class="dv">4</span>)</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(summary_tbl, <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">"Test Set Performance Comparison"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Test Set Performance Comparison</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">Error_Rate</th>
+<th style="text-align: right;">FPR</th>
+<th style="text-align: right;">FNR</th>
+<th style="text-align: right;">AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Logistic Regression</td>
+<td style="text-align: right;">0.2217</td>
+<td style="text-align: right;">0.3104</td>
+<td style="text-align: right;">0.1199</td>
+<td style="text-align: right;">0.8685</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">LDA</td>
+<td style="text-align: right;">0.2153</td>
+<td style="text-align: right;">0.2925</td>
+<td style="text-align: right;">0.1267</td>
+<td style="text-align: right;">0.8638</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">QDA</td>
+<td style="text-align: right;">0.2424</td>
+<td style="text-align: right;">0.4269</td>
+<td style="text-align: right;">0.0308</td>
+<td style="text-align: right;">0.8979</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Naive Bayes</td>
+<td style="text-align: right;">0.2233</td>
+<td style="text-align: right;">0.2806</td>
+<td style="text-align: right;">0.1575</td>
+<td style="text-align: right;">0.8589</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">KNN (Best K)</td>
+<td style="text-align: right;">0.1021</td>
+<td style="text-align: right;">0.1194</td>
+<td style="text-align: right;">0.0822</td>
+<td style="text-align: right;">0.8430</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><strong>Which model works best, and why?</strong> - <strong>Best overall classifier at threshold 0.50 — KNN</strong>: KNN cuts the test error rate in half (<strong>10.21%</strong> vs.&nbsp;<strong>21.53%–24.24%</strong> for parametric models) with well-balanced FPR (11.94%) and FNR (8.22%). In terms of the <strong>bias–variance trade-off</strong>, parametric models with linear boundaries (Logistic Regression, LDA) and strong independence assumptions (Naive Bayes) suffer from higher bias when the true decision boundary separating obese and non-obese lifestyle profiles is non-linear. KNN’s non-parametric flexibility captures these local, non-linear patterns much more effectively. - <strong>Best probability ranking &amp; interpretability — QDA / Logistic Regression</strong>: If the goal is risk ranking across all thresholds rather than hard classification at 0.50, <strong>QDA</strong> achieves the strongest discrimination (<strong>AUC = 0.8979</strong>) thanks to its quadratic decision boundary (despite needing a higher threshold to curb its 42.69% FPR at 0.50). Meanwhile, <strong>Logistic Regression (AUC = 0.8685)</strong> remains the most interpretable option, clearly quantifying how specific habits (family history, high-calorie food, calorie monitoring, physical activity) shift the odds of obesity.</p>
 
 
 </section>

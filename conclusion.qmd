@@ -2,20 +2,33 @@
 title: "Conclusion"
 ---
 
+## Answer
+
+Habits alone predict obesity fairly well (AUC 0.84–0.90), without height or weight.
+
 ## Model comparison
 
-*To do: table with the test results of all models from the Regression and Classification pages.*
+| Regression (BMI)  | Test RMSE      |
+|-------------------|----------------|
+| Linear regression | \[to fill in\] |
+| KNN (K = 6)       | 3.62           |
+
+| Classification (test set) | Error rate | AUC       |
+|---------------------------|------------|-----------|
+| Logistic regression       | 0.222      | 0.869     |
+| LDA                       | 0.215      | 0.864     |
+| QDA                       | 0.242      | **0.898** |
+| Naive Bayes               | 0.223      | 0.859     |
+| KNN (K = 1)               | **0.102**  | 0.843     |
 
 ## Main findings
 
-*To do: which habits are most strongly associated with obesity, and which model predicts best.*
+- **Higher obesity**: family history (OR ≈ 27), high-calorie food (OR ≈ 8), age
+- **Lower obesity**: calorie monitoring (OR ≈ 0.05), physical activity (OR ≈ 0.76)
+- **Surprising**: more vegetables and snacking "Sometimes" go with higher BMI (association, not causation)
 
 ## Limitations
 
-- Most of the data was computer-generated (SMOTE), which created unrealistic patterns (e.g. gender by obesity level)
-- Data only from Mexico, Peru and Colombia, so results may not generalize to other countries
-- Our models show associations, not causal effects
-
-## Future work
-
-*To do*
+- Mostly synthetic data (SMOTE), which may also favour KNN with K = 1
+- Only three Latin American countries
+- Association, not causation; self-reported habits

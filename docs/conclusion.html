@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -42,7 +42,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-445b8638c3d06994fee0907d791121c4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
@@ -135,10 +135,10 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#model-comparison" id="toc-model-comparison" class="nav-link active" data-scroll-target="#model-comparison">Model comparison</a></li>
+  <li><a href="#answer" id="toc-answer" class="nav-link active" data-scroll-target="#answer">Answer</a></li>
+  <li><a href="#model-comparison" id="toc-model-comparison" class="nav-link" data-scroll-target="#model-comparison">Model comparison</a></li>
   <li><a href="#main-findings" id="toc-main-findings" class="nav-link" data-scroll-target="#main-findings">Main findings</a></li>
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
-  <li><a href="#future-work" id="toc-future-work" class="nav-link" data-scroll-target="#future-work">Future work</a></li>
   </ul>
 </nav>
     </div>
@@ -164,25 +164,82 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<section id="answer" class="level2">
+<h2 class="anchored" data-anchor-id="answer">Answer</h2>
+<p>Habits alone predict obesity fairly well (AUC 0.84–0.90), without height or weight.</p>
+</section>
 <section id="model-comparison" class="level2">
 <h2 class="anchored" data-anchor-id="model-comparison">Model comparison</h2>
-<p><em>To do: table with the test results of all models from the Regression and Classification pages.</em></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Regression (BMI)</th>
+<th>Test RMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Linear regression</td>
+<td>[to fill in]</td>
+</tr>
+<tr class="even">
+<td>KNN (K = 6)</td>
+<td>3.62</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Classification (test set)</th>
+<th>Error rate</th>
+<th>AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Logistic regression</td>
+<td>0.222</td>
+<td>0.869</td>
+</tr>
+<tr class="even">
+<td>LDA</td>
+<td>0.215</td>
+<td>0.864</td>
+</tr>
+<tr class="odd">
+<td>QDA</td>
+<td>0.242</td>
+<td><strong>0.898</strong></td>
+</tr>
+<tr class="even">
+<td>Naive Bayes</td>
+<td>0.223</td>
+<td>0.859</td>
+</tr>
+<tr class="odd">
+<td>KNN (K = 1)</td>
+<td><strong>0.102</strong></td>
+<td>0.843</td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="main-findings" class="level2">
 <h2 class="anchored" data-anchor-id="main-findings">Main findings</h2>
-<p><em>To do: which habits are most strongly associated with obesity, and which model predicts best.</em></p>
+<ul>
+<li><strong>Higher obesity</strong>: family history (OR ≈ 27), high-calorie food (OR ≈ 8), age</li>
+<li><strong>Lower obesity</strong>: calorie monitoring (OR ≈ 0.05), physical activity (OR ≈ 0.76)</li>
+<li><strong>Surprising</strong>: more vegetables and snacking “Sometimes” go with higher BMI (association, not causation)</li>
+</ul>
 </section>
 <section id="limitations" class="level2">
 <h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
 <ul>
-<li>Most of the data was computer-generated (SMOTE), which created unrealistic patterns (e.g.&nbsp;gender by obesity level)</li>
-<li>Data only from Mexico, Peru and Colombia, so results may not generalize to other countries</li>
-<li>Our models show associations, not causal effects</li>
+<li>Mostly synthetic data (SMOTE), which may also favour KNN with K = 1</li>
+<li>Only three Latin American countries</li>
+<li>Association, not causation; self-reported habits</li>
 </ul>
-</section>
-<section id="future-work" class="level2">
-<h2 class="anchored" data-anchor-id="future-work">Future work</h2>
-<p><em>To do</em></p>
 
 
 </section>
