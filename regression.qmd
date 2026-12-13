@@ -154,3 +154,29 @@ After dummy encoding the predictors from f and standardizing features using only
 - Large K: Averaging over too many neighbors smooths out local patterns, increasing bias and pushing test RMSE upward towards 4,5.
 
 KNN regression achieves a lower error on the test set, suggesting non-linear relationships that neighborhood averaging captures well but regular linear regression does not.
+
+```{r}
+
+pred_base  <- predict(lm_base, newdata = test)
+pred_inter <- predict(lm_inter, newdata = test)
+
+mse_base   <- mean((test$bmi - pred_base)^2)
+rmse_base  <- sqrt(mse_base)
+
+mse_inter  <- mean((test$bmi - pred_inter)^2)
+rmse_inter <- sqrt(mse_inter)
+
+comparison_tbl <- tibble(
+  Model = c(
+    "Linear Regression (Baseline)",
+    "Linear Regression (+ age:family_history)",
+    paste0("KNN Regression (K = ", best_knn_reg$K, ")")
+  ),
+  Test_MSE = c(mse_base, mse_inter, best_knn_reg$Test_RMSE^2),
+  Test_RMSE = c(rmse_base, rmse_inter, best_knn_reg$Test_RMSE)
+)
+
+comparison_tbl %>%
+  mutate(across(where(is.numeric), ~ round(.x, 3))) %>%
+  kable(col.names = c("Model", "Test MSE", "Test RMSE"))
+```
