@@ -137,6 +137,7 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#answer" id="toc-answer" class="nav-link active" data-scroll-target="#answer">Answer</a></li>
   <li><a href="#model-comparison" id="toc-model-comparison" class="nav-link" data-scroll-target="#model-comparison">Model comparison</a></li>
+  <li><a href="#robustness-check-real-data-only" id="toc-robustness-check-real-data-only" class="nav-link" data-scroll-target="#robustness-check-real-data-only">Robustness check: real data only</a></li>
   <li><a href="#main-findings" id="toc-main-findings" class="nav-link" data-scroll-target="#main-findings">Main findings</a></li>
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
   </ul>
@@ -225,6 +226,37 @@ ul.task-list li input[type="checkbox"] {
 </tbody>
 </table>
 </section>
+<section id="robustness-check-real-data-only" class="level2">
+<h2 class="anchored" data-anchor-id="robustness-check-real-data-only">Robustness check: real data only</h2>
+<p>Real survey answers are whole numbers, while SMOTE rows have decimals. This lets us separate the real people (about a quarter of the data). We compared the models again, averaged over 50 random 70/30 splits:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>All data</th>
+<th>Real data only</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Share obese</td>
+<td>47%</td>
+<td>12%</td>
+</tr>
+<tr class="even">
+<td>Logistic regression: error / AUC</td>
+<td>0.23 / 0.86</td>
+<td>0.13 / <strong>0.67</strong></td>
+</tr>
+<tr class="odd">
+<td>KNN (K = 1): error / AUC</td>
+<td>0.12 / 0.88</td>
+<td>0.20 / <strong>0.51</strong></td>
+</tr>
+</tbody>
+</table>
+<p>71% of synthetic test rows have a near-identical “twin” in the training set, but only 9% of real test rows do. <strong>KNN’s advantage comes from these twins. Logistic regression is more robust.</strong></p>
+</section>
 <section id="main-findings" class="level2">
 <h2 class="anchored" data-anchor-id="main-findings">Main findings</h2>
 <ul>
@@ -236,7 +268,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="limitations" class="level2">
 <h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
 <ul>
-<li>Mostly synthetic data (SMOTE), which may also favour KNN with K = 1</li>
+<li>Mostly synthetic data (SMOTE): artificial class balance, near-duplicate “twins”, unrealistic patterns</li>
 <li>Only three Latin American countries</li>
 <li>Association, not causation; self-reported habits</li>
 </ul>

@@ -21,6 +21,18 @@ Habits alone predict obesity fairly well (AUC 0.84–0.90), without height or we
 | Naive Bayes               | 0.223      | 0.859     |
 | KNN (K = 1)               | **0.102**  | 0.843     |
 
+## Robustness check: real data only
+
+Real survey answers are whole numbers, while SMOTE rows have decimals. This lets us separate the real people (about a quarter of the data). We compared the models again, averaged over 50 random 70/30 splits:
+
+|                                  | All data    | Real data only  |
+|----------------------------------|-------------|-----------------|
+| Share obese                      | 47%         | 12%             |
+| Logistic regression: error / AUC | 0.23 / 0.86 | 0.13 / **0.67** |
+| KNN (K = 1): error / AUC         | 0.12 / 0.88 | 0.20 / **0.51** |
+
+71% of synthetic test rows have a near-identical "twin" in the training set, but only 9% of real test rows do. **KNN's advantage comes from these twins. Logistic regression is more robust.**
+
 ## Main findings
 
 - **Higher obesity**: family history (OR ≈ 27), high-calorie food (OR ≈ 8), age
@@ -29,6 +41,6 @@ Habits alone predict obesity fairly well (AUC 0.84–0.90), without height or we
 
 ## Limitations
 
-- Mostly synthetic data (SMOTE), which may also favour KNN with K = 1
+- Mostly synthetic data (SMOTE): artificial class balance, near-duplicate "twins", unrealistic patterns
 - Only three Latin American countries
 - Association, not causation; self-reported habits
