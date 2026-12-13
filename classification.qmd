@@ -10,6 +10,13 @@ execute:
 ---
 
 ```{r}
+# Set up
+library(MASS)   # lda, qda
+library(e1071)  # naiveBayes
+library(class)  # knn
+```
+
+```{r}
 # Load the shared data (do not re-split)
 df <- readRDS("data/clean/obesity_clean.rds")
 train <- subset(df, set == "train")
@@ -19,36 +26,212 @@ test  <- subset(df, set == "test")
 f <- ~ gender + age + family_history + high_cal_food + veg_freq + main_meals +
        snacking + water + calorie_monitor + phys_activity + screen_time +
        alcohol + transport + smoke
+
+# Factorize obese with "no" as baseline and "yes" as positive class
+train$obese <- factor(train$obese, levels = c("no", "yes"))
+test$obese  <- factor(test$obese,  levels = c("no", "yes"))
 ```
 
 ## Goal
 
-*To do: one or two sentences. We classify whether a person is obese (yes/no).*
+Our goal is to predict whether an individual is obese (`yes`/`no`) using only eating habits and lifestyle predictors, excluding direct anthropometric measurements (`height`, `weight`, `bmi`, and `obesity_level`) to prevent data leakage. We fit and compare five classification models—Logistic Regression, LDA, QDA, Naive Bayes, and KNN—on the shared 70/30 train/test split.
 
 ## Logistic regression
 
-*To do: fit `glm(update(f, obese ~ .), family = binomial, data = train)`, interpret coefficients as odds ratios (e^β).*
+```{r}
+glm.fit <- glm(update(f, obese ~ .), family = binomial, data = train)
+summary(glm.fit)
+
+# Odds Ratios table (e^beta) and 95% confidence interval
+or.table <- data.frame(
+  Beta = coef(glm.fit),
+  OR   = exp(coef(glm.fit)),
+  exp(confint.default(glm.fit))
+)
+knitr::kable(round(or.table, 3), col.names = c("Beta", "Odds Ratio (e^β)", "2.5%", "97.5%"))
+
+# Predict probability on test data
+glm.probs <- predict(glm.fit, test, type = "response")
+```
+
+We fit a logistic regression model predicting the log-odds of obesity (`obese = "yes"` vs. `"no"`). Exponentiating the estimated coefficients ($e^\beta$) gives the **odds ratios (OR)**, holding all other predictors constant:
+- **Strong positive predictors ($\text{OR} > 1$)**: Having a family history of overweight (`family_historyyes`, $\hat{\beta} = 3.301$, $\text{OR} \approx 27.14$, $p < 0.001$) and frequently eating high-calorie food (`high_cal_foodyes`, $\hat{\beta} = 2.067$, $\text{OR} \approx 7.90$, $p < 0.001$) are associated with substantially higher odds of obesity. Older age ($\hat{\beta} = 0.086$, $\text{OR} \approx 1.09$, $p < 0.001$), higher vegetable intake frequency (`veg_freq`, $\hat{\beta} = 0.552$, $\text{OR} \approx 1.74$, $p < 0.001$), and more main meals per day (`main_meals`, $\hat{\beta} = 0.184$, $\text{OR} \approx 1.20$, $p = 0.043$) also show positive associations.
+- **Protective predictors ($\text{OR} < 1$)**: Monitoring daily calories (`calorie_monitoryes`, $\hat{\beta} = -2.920$, $\text{OR} \approx 0.054$, $p = 0.005$) and higher physical activity (`phys_activity`, $\hat{\beta} = -0.272$, $\text{OR} \approx 0.76$, $p < 0.001$) significantly reduce the odds of obesity. Compared to public transportation, commuting by automobile ($\text{OR} \approx 0.28$, $p < 0.001$) or walking ($\text{OR} \approx 0.13$, $p = 0.002$) is also associated with lower odds.
+- **Quasi-complete separation note**: The snacking coefficients exhibit unusually large standard errors ($\approx 375.77$, $p > 0.96$). This occurs because 0 obese individuals in the training set fall into the baseline `snacking = "no"` category, leading to separation where maximum likelihood estimates become unstable.
 
 ## LDA, QDA and Naive Bayes
 
-*To do: fit each model on the training set.*
+```{r}
+# Fit the three models on the training set
+lda.fit <- lda(update(f, obese ~ .), data = train)
+qda.fit <- qda(update(f, obese ~ . - snacking), data = train) # preventing rank deficiency
+nb.fit  <- naiveBayes(update(f, obese ~ .), data = train)
+
+# Posterior probability for "yes" on the test set
+lda.probs <- predict(lda.fit, test)$posterior[, "yes"]
+qda.probs <- predict(qda.fit, test)$posterior[, "yes"]
+nb.probs  <- predict(nb.fit,  test, type = "raw")[, "yes"]
+```
+
+We fit three generative classifiers on the training set: Linear Discriminant Analysis (LDA), Quadratic Discriminant Analysis (QDA), and Naive Bayes. Because QDA estimates a separate covariance matrix $\Sigma_k$ for each class and 0 obese observations belong to the baseline `snacking = "no"` level, the resulting dummy variables are linearly dependent within the `"yes"` group, causing rank deficiency. Accordingly, `snacking` is excluded from the QDA formula while retained in LDA (which pools a shared $\Sigma$ across classes) and Naive Bayes (which assumes conditional independence across predictors).
 
 ## KNN
 
-*To do: standardize predictors, try several values of K, plot test error vs K.*
+```{r}
+# Turn predictors into matrix (excluding Intercept)
+train.X.raw <- model.matrix(f, data = train)[, -1]
+test.X.raw  <- model.matrix(f, data = test)[, -1]
+
+# Standardize by mean and SD of the training set (preventing data leakage from test)
+train.X <- scale(train.X.raw)
+test.X  <- scale(test.X.raw,
+                 center = attr(train.X, "scaled:center"),
+                 scale  = attr(train.X, "scaled:scale"))
+
+train.Y <- train$obese
+test.Y  <- test$obese
+
+# Test various K and calculate test error rate
+k_vals  <- c(1, 3, 5, 7, 9, 11, 15, 21, 31, 41)
+knn.err <- numeric(length(k_vals))
+
+for (i in seq_along(k_vals)) {
+  set.seed(2026)
+  knn.pred <- knn(train.X, test.X, train.Y, k = k_vals[i])
+  knn.err[i] <- mean(knn.pred != test.Y)
+}
+
+# Plot Test Error vs K
+plot(k_vals, knn.err, type = "b", pch = 19,
+     xlab = "K", ylab = "Test Error Rate",
+     main = "KNN Classification: Test Error vs. K")
+
+# Rerun with best K and take P("yes") to plot ROC/AUC
+best_k <- k_vals[which.min(knn.err)]
+set.seed(2026)
+knn.best <- knn(train.X, test.X, train.Y, k = best_k, prob = TRUE)
+win.prob <- attr(knn.best, "prob")
+knn.probs <- ifelse(knn.best == "yes", win.prob, 1 - win.prob)
+```
+
+All predictors are converted to numeric dummy variables and standardized using the training set mean and standard deviation so that features on larger scales do not dominate Euclidean distances. Evaluating $K \in \{1, 3, 5, 7, 9, 11, 15, 21, 31, 41\}$, the test error rate is minimized at $K = 1$, achieving a test error rate of **10.21%**. As $K$ increases beyond 11, the test error rises steadily toward 19% at $K = 41$, indicating that excessive smoothing (higher bias) degrades performance and that the true decision boundary separating obese and non-obese lifestyle profiles is highly localized and non-linear.
 
 ## Model evaluation (test set)
 
-*To do: confusion matrix, error rate, false positive rate and false negative rate for each model.*
+```{r}
+eval_clf <- function(probs, actual, threshold = 0.5) {
+  pred <- factor(ifelse(probs >= threshold, "yes", "no"), levels = c("no", "yes"))
+  cm <- table(Predicted = pred, Actual = actual)
+  
+  TP <- cm["yes", "yes"]
+  FP <- cm["yes", "no"]
+  TN <- cm["no",  "no"]
+  FN <- cm["no",  "yes"]
+  
+  err <- mean(pred != actual)
+  fpr <- FP / (FP + TN)
+  fnr <- FN / (FN + TP)
+  
+  list(cm = cm, error = err, fpr = fpr, fnr = fnr)
+}
+
+probs_list <- list(
+  "Logistic Regression" = glm.probs,
+  "LDA"                 = lda.probs,
+  "QDA"                 = qda.probs,
+  "Naive Bayes"         = nb.probs,
+  "KNN (Best K)"        = knn.probs
+)
+
+results <- lapply(probs_list, eval_clf, actual = test.Y)
+
+# Print Confusion Matrix for each model 
+for (m in names(results)) {
+  cat("\n###", m, "\n")
+  print(results[[m]]$cm)
+}
+```
+
+At the default 0.50 probability threshold on the test set ($n = 627$: 335 `"no"`, 292 `"yes"`):
+- **KNN (Best K)** achieves the lowest overall error rate **(0.1021)**, misclassifying only 40 non-obese and 24 obese individuals, with both low false positive rate **(FPR = 0.1194)** and low false negative rate **(FNR = 0.0822)**.
+- **LDA (0.2153), Logistic Regression (0.2217), and Naive Bayes (0.2233)** perform similarly, with moderate FPRs **(0.2806–0.3104)** and FNRs **(0.1199–0.1575)**.
+- **QDA** produces the lowest FNR (**0.0308**, missing only 9 obese individuals) but suffers from a high FPR (**0.4269**, 143 false alarms), resulting in the highest overall error rate (**0.2424**).
 
 ## ROC curve and AUC
 
-*To do: ROC curves and AUC for each model.*
+```{r}
+calc_roc <- function(probs, actual) {
+  y <- ifelse(actual == "yes", 1, 0)
+  ord <- order(probs, decreasing = TRUE)
+  y_ord <- y[ord]
+  
+  tpr <- c(0, cumsum(y_ord) / sum(y_ord))
+  fpr <- c(0, cumsum(1 - y_ord) / sum(1 - y_ord))
+  auc <- sum(diff(fpr) * (head(tpr, -1) + tail(tpr, -1)) / 2)
+  
+  list(fpr = fpr, tpr = tpr, auc = auc)
+}
+
+roc_list <- lapply(probs_list, calc_roc, actual = test.Y)
+cols <- c("#E74C3C", "#3498DB", "#2ECC71", "#9B59B6", "#F39C12")
+
+plot(roc_list[[1]]$fpr, roc_list[[1]]$tpr, type = "l", col = cols[1], lwd = 2,
+     xlab = "False Positive Rate", ylab = "True Positive Rate",
+     main = "ROC Curves on Test Set")
+abline(0, 1, lty = 2, col = "gray60")
+
+for (i in 2:length(roc_list)) {
+  lines(roc_list[[i]]$fpr, roc_list[[i]]$tpr, col = cols[i], lwd = 2)
+}
+
+auc_vals <- sapply(roc_list, function(x) x$auc)
+legend("bottomright",
+       legend = paste0(names(roc_list), " (AUC = ", round(auc_vals, 3), ")"),
+       col = cols, lwd = 2, cex = 0.7, inset = 0.02, bty = "n")
+```
+
+Evaluating performance across all possible classification thresholds, **QDA achieves the highest AUC (0.8979)**, followed closely by **Logistic Regression (0.8685), LDA (0.8638)**, and **Naive Bayes (0.8589)**. Interestingly, although **KNN** has the lowest test error at threshold 0.50, it records the lowest **AUC (0.8430)**. As shown in the ROC plot, KNN's curve rises sharply in discrete steps rather than smoothly because with \\(K = 1\\), KNN produces binary probability estimates (0 or 1), resulting in a single piecewise-linear corner rather than a smooth curve, limiting its ranking resolution across extreme thresholds.
 
 ## Threshold
 
-*To do: how do the error rates change if we move the threshold away from 0.5?*
+```{r}
+thresh_seq <- seq(0.05, 0.95, by = 0.05)
+thresh_df <- do.call(rbind, lapply(thresh_seq, function(t) {
+  r <- eval_clf(glm.probs, test.Y, threshold = t)
+  data.frame(Threshold = t, Error = r$error, FPR = r$fpr, FNR = r$fnr)
+}))
+
+plot(thresh_df$Threshold, thresh_df$Error, type = "l", lwd = 2, ylim = c(0, 1),
+     xlab = "Threshold", ylab = "Error Rate",
+     main = "Error Rate, FPR, and FNR vs. Threshold (Logistic Regression)",
+     cex.main = 0.95)
+lines(thresh_df$Threshold, thresh_df$FPR, col = "darkorange", lwd = 2)
+lines(thresh_df$Threshold, thresh_df$FNR, col = "steelblue",  lwd = 2)
+abline(v = 0.5, lty = 2, col = "gray50")
+legend("topleft", legend = c("Overall Error", "False Positive", "False Negative"),
+       col = c("black", "darkorange", "steelblue"), lwd = 2, cex = 0.8, bty = "n")
+```
+
+Moving the classification threshold away from 0.50 for Logistic Regression illustrates the direct trade-off between **FPR** and **FNR**:
+- **Lowering the threshold below 0.50** (e.g., to 0.30–0.40) makes the classifier more aggressive in predicting `"yes"`, driving **FNR down toward 0** while increasing **FPR** to roughly 0.35–0.40, leaving overall error nearly flat around 0.21.
+- **Raising the threshold above 0.50** reduces false alarms (**FPR** drops toward 0) at the cost of a steep rise in **FNR** (exceeding 0.40 around threshold 0.70 and approaching 1.0 at 0.90), which sharply increases overall error.
+
+In a health screening context where failing to identify an obese individual (false negative) is costlier than a false alarm, a slightly lower threshold (around **0.35–0.40**) is preferable to minimize FNR without sacrificing overall accuracy.
 
 ## Comparison
 
-*To do: summary table of all models. Which works best, and why?*
+```{r}
+summary_tbl <- data.frame(
+  Model      = names(results),
+  Error_Rate = round(sapply(results, function(x) x$error), 4),
+  FPR        = round(sapply(results, function(x) x$fpr),   4),
+  FNR        = round(sapply(results, function(x) x$fnr),   4),
+  AUC        = round(auc_vals, 4)
+)
+knitr::kable(summary_tbl, row.names = FALSE,
+             caption = "Test Set Performance Comparison")
+```
+
+**Which model works best, and why?**
+- **Best overall classifier at threshold 0.50 — KNN**: KNN cuts the test error rate in half (**10.21%** vs. **21.53%–24.24%** for parametric models) with well-balanced FPR (11.94%) and FNR (8.22%). In terms of the **bias–variance trade-off**, parametric models with linear boundaries (Logistic Regression, LDA) and strong independence assumptions (Naive Bayes) suffer from higher bias when the true decision boundary separating obese and non-obese lifestyle profiles is non-linear. KNN's non-parametric flexibility captures these local, non-linear patterns much more effectively.
+- **Best probability ranking & interpretability — QDA / Logistic Regression**: If the goal is risk ranking across all thresholds rather than hard classification at 0.50, **QDA** achieves the strongest discrimination (**AUC = 0.8979**) thanks to its quadratic decision boundary (despite needing a higher threshold to curb its 42.69% FPR at 0.50). Meanwhile, **Logistic Regression (AUC = 0.8685)** remains the most interpretable option, clearly quantifying how specific habits (family history, high-calorie food, calorie monitoring, physical activity) shift the odds of obesity.
