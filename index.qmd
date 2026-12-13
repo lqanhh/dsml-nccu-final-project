@@ -1,11 +1,29 @@
 ---
-title: "finalproject"
+title: "Eating Habits and Obesity"
+subtitle: "What we eat, how we live, and can we predict obesity?"
 ---
 
-This is a Quarto website.
+## Where our question comes from
 
-To learn more about Quarto websites visit <https://quarto.org/docs/websites>.
+All three of us came to Taiwan for our exchange from universities in Europe. In Europe, overweight seemed common around us. In Taiwan, many people seemed slimmer. That is only an impression, but it made us curious about the role of everyday habits.
 
-```{r}
-1 + 1
-```
+## Research question
+
+**Which eating habits and lifestyle factors are related to obesity, and can we use them to predict whether a person is obese?**
+
+## Our data
+
+We use the *Estimation of Obesity Levels Based on Eating Habits and Physical Condition* dataset from the UCI Machine Learning Repository: 2,111 people from Mexico, Peru and Colombia, with their eating habits, lifestyle and obesity level.
+
+## What we do
+
+| Page | What you will find |
+|---|---|
+| **Data** | Data cleaning, first look at the data, and a collinearity check |
+| **Regression** | Linear regression and KNN regression to explain and predict BMI |
+| **Classification** | Logistic regression, LDA, QDA, Naive Bayes and KNN to predict obesity (yes/no) |
+| **Conclusion** | Model comparison, main findings and limitations |
+
+## Team
+
+Quynh Anh, Thea Johansson and Chloé He. Learn more about us on the **About** page.
