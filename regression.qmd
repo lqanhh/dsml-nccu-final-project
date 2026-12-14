@@ -145,7 +145,7 @@ ggplot(knn_reg_results, aes(x = K, y = Test_RMSE)) +
 
 ## Comparison
 
-After dummy encoding the predictors from f and standardizing features using only the training set, we evaluated KNN regression across K=1, ..., 50 on the test set. Test RMSE reaches its minimum at K = 6 with a test RMSE of 3,634 BMI units.
+After dummy encoding the predictors from f and standardizing features using only the training set, we evaluated KNN regression across K=1, ..., 50 on the test set. Test RMSE reaches its minimum at K = 6 with a test RMSE of 3,616 BMI units.
 
 - Small K: predictors rely on on very few neighbors, leading to higher variance and a higher test error (around 4,2 at K=1)
 
