@@ -79,107 +79,149 @@
   {
     "objectID": "index.html",
     "href": "index.html",
-    "title": "finalproject",
+    "title": "Eating Habits and Obesity",
     "section": "",
-    "text": "This is a Quarto website.\nTo learn more about Quarto websites visit https://quarto.org/docs/websites.\n\n1 + 1\n\n[1] 2"
+    "text": "All three of us came to Taiwan for our exchange from universities in Europe. In Europe, overweight seemed common around us. In Taiwan, many people seemed slimmer. That is only an impression, but it made us curious about the role of everyday habits."
+  },
+  {
+    "objectID": "index.html#where-our-question-comes-from",
+    "href": "index.html#where-our-question-comes-from",
+    "title": "Eating Habits and Obesity",
+    "section": "",
+    "text": "All three of us came to Taiwan for our exchange from universities in Europe. In Europe, overweight seemed common around us. In Taiwan, many people seemed slimmer. That is only an impression, but it made us curious about the role of everyday habits."
+  },
+  {
+    "objectID": "index.html#research-question",
+    "href": "index.html#research-question",
+    "title": "Eating Habits and Obesity",
+    "section": "Research question",
+    "text": "Research question\nWhich eating habits and lifestyle factors are related to obesity, and can we use them to predict whether a person is obese?"
+  },
+  {
+    "objectID": "index.html#our-data",
+    "href": "index.html#our-data",
+    "title": "Eating Habits and Obesity",
+    "section": "Our data",
+    "text": "Our data\nWe use the Estimation of Obesity Levels Based on Eating Habits and Physical Condition dataset from the UCI Machine Learning Repository: 2,111 people from Mexico, Peru and Colombia, with their eating habits, lifestyle and obesity level."
+  },
+  {
+    "objectID": "index.html#what-we-do",
+    "href": "index.html#what-we-do",
+    "title": "Eating Habits and Obesity",
+    "section": "What we do",
+    "text": "What we do\n\n\n\n\n\n\n\nPage\nWhat you will find\n\n\n\n\nData\nData cleaning, first look at the data, and a collinearity check\n\n\nRegression\nLinear regression and KNN regression to explain and predict BMI\n\n\nClassification\nLogistic regression, LDA, QDA, Naive Bayes and KNN to predict obesity (yes/no)\n\n\nConclusion\nModel comparison, main findings and limitations"
+  },
+  {
+    "objectID": "index.html#team",
+    "href": "index.html#team",
+    "title": "Eating Habits and Obesity",
+    "section": "Team",
+    "text": "Team\nQuynh Anh, Thea Johansson and Chloé He. Learn more about us on the About page."
   },
   {
     "objectID": "classification.html",
     "href": "classification.html",
     "title": "Classification",
     "section": "",
-    "text": "Show code\n# Load the shared data (do not re-split)\ndf &lt;- readRDS(\"data/clean/obesity_clean.rds\")\ntrain &lt;- subset(df, set == \"train\")\ntest  &lt;- subset(df, set == \"test\")\n\n# Shared predictors (same for all models; never use height, weight, bmi, obesity_level)\nf &lt;- ~ gender + age + family_history + high_cal_food + veg_freq + main_meals +\n       snacking + water + calorie_monitor + phys_activity + screen_time +\n       alcohol + transport + smoke"
+    "text": "Show code\n# Set up\nlibrary(MASS)   # lda, qda\nlibrary(e1071)  # naiveBayes\nlibrary(class)  # knn\nShow code\n# Load the shared data (do not re-split)\ndf &lt;- readRDS(\"data/clean/obesity_clean.rds\")\ntrain &lt;- subset(df, set == \"train\")\ntest  &lt;- subset(df, set == \"test\")\n\n# Shared predictors (same for all models; never use height, weight, bmi, obesity_level)\nf &lt;- ~ gender + age + family_history + high_cal_food + veg_freq + main_meals +\n       snacking + water + calorie_monitor + phys_activity + screen_time +\n       alcohol + transport + smoke\n\n# Factorize obese with \"no\" as baseline and \"yes\" as positive class\ntrain$obese &lt;- factor(train$obese, levels = c(\"no\", \"yes\"))\ntest$obese  &lt;- factor(test$obese,  levels = c(\"no\", \"yes\"))"
   },
   {
     "objectID": "classification.html#goal",
     "href": "classification.html#goal",
     "title": "Classification",
     "section": "Goal",
-    "text": "Goal\nTo do: one or two sentences. We classify whether a person is obese (yes/no)."
+    "text": "Goal\nOur goal is to predict whether an individual is obese (yes/no) using only eating habits and lifestyle predictors, excluding direct anthropometric measurements (height, weight, bmi, and obesity_level) to prevent data leakage. We fit and compare five classification models—Logistic Regression, LDA, QDA, Naive Bayes, and KNN—on the shared 70/30 train/test split."
   },
   {
     "objectID": "classification.html#logistic-regression",
     "href": "classification.html#logistic-regression",
     "title": "Classification",
     "section": "Logistic regression",
-    "text": "Logistic regression\nTo do: fit glm(update(f, obese ~ .), family = binomial, data = train), interpret coefficients as odds ratios (e^β)."
+    "text": "Logistic regression\n\n\nShow code\nglm.fit &lt;- glm(update(f, obese ~ .), family = binomial, data = train)\nsummary(glm.fit)\n\n\n\nCall:\nglm(formula = update(f, obese ~ .), family = binomial, data = train)\n\nCoefficients:\n                          Estimate Std. Error z value Pr(&gt;|z|)    \n(Intercept)             -23.840746 375.770362  -0.063 0.949412    \ngenderMale               -0.094733   0.149899  -0.632 0.527400    \nage                       0.085848   0.014830   5.789 7.09e-09 ***\nfamily_historyyes         3.301001   0.406468   8.121 4.62e-16 ***\nhigh_cal_foodyes          2.066779   0.316256   6.535 6.35e-11 ***\nveg_freq                  0.551695   0.126494   4.361 1.29e-05 ***\nmain_meals                0.183535   0.090500   2.028 0.042560 *  \nsnackingSometimes        15.701162 375.769651   0.042 0.966671    \nsnackingFrequently       12.521955 375.769899   0.033 0.973417    \nsnackingAlways           14.506538 375.770043   0.039 0.969205    \nwater                    -0.019315   0.107158  -0.180 0.856961    \ncalorie_monitoryes       -2.919560   1.048506  -2.784 0.005361 ** \nphys_activity            -0.272250   0.081474  -3.342 0.000833 ***\nscreen_time              -0.006464   0.104404  -0.062 0.950633    \nalcoholSometimes          0.269816   0.155438   1.736 0.082592 .  \nalcoholFrequently        -0.614403   0.422906  -1.453 0.146275    \ntransportAutomobile      -1.280428   0.211224  -6.062 1.34e-09 ***\ntransportWalking         -2.026019   0.670094  -3.023 0.002499 ** \ntransportBike_Motorbike  -0.817672   1.108865  -0.737 0.460882    \nsmokeyes                  0.660730   0.569798   1.160 0.246217    \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n(Dispersion parameter for binomial family taken to be 1)\n\n    Null deviance: 2017.1  on 1459  degrees of freedom\nResidual deviance: 1336.8  on 1440  degrees of freedom\nAIC: 1376.8\n\nNumber of Fisher Scoring iterations: 15\n\n\nShow code\n# Odds Ratios table (e^beta) and 95% confidence interval\nor.table &lt;- data.frame(\n  Beta = coef(glm.fit),\n  OR   = exp(coef(glm.fit)),\n  exp(confint.default(glm.fit))\n)\nknitr::kable(round(or.table, 3), col.names = c(\"Beta\", \"Odds Ratio (e^β)\", \"2.5%\", \"97.5%\"))\n\n\n\n\n\n\nBeta\nOdds Ratio (e^β)\n2.5%\n97.5%\n\n\n\n\n(Intercept)\n-23.841\n0.000\n0.000\nInf\n\n\ngenderMale\n-0.095\n0.910\n0.678\n1.220\n\n\nage\n0.086\n1.090\n1.058\n1.122\n\n\nfamily_historyyes\n3.301\n27.140\n12.235\n60.199\n\n\nhigh_cal_foodyes\n2.067\n7.899\n4.250\n14.682\n\n\nveg_freq\n0.552\n1.736\n1.355\n2.225\n\n\nmain_meals\n0.184\n1.201\n1.006\n1.435\n\n\nsnackingSometimes\n15.701\n6590649.429\n0.000\nInf\n\n\nsnackingFrequently\n12.522\n274293.803\n0.000\nInf\n\n\nsnackingAlways\n14.507\n1995765.261\n0.000\nInf\n\n\nwater\n-0.019\n0.981\n0.795\n1.210\n\n\ncalorie_monitoryes\n-2.920\n0.054\n0.007\n0.421\n\n\nphys_activity\n-0.272\n0.762\n0.649\n0.894\n\n\nscreen_time\n-0.006\n0.994\n0.810\n1.219\n\n\nalcoholSometimes\n0.270\n1.310\n0.966\n1.776\n\n\nalcoholFrequently\n-0.614\n0.541\n0.236\n1.239\n\n\ntransportAutomobile\n-1.280\n0.278\n0.184\n0.420\n\n\ntransportWalking\n-2.026\n0.132\n0.035\n0.490\n\n\ntransportBike_Motorbike\n-0.818\n0.441\n0.050\n3.879\n\n\nsmokeyes\n0.661\n1.936\n0.634\n5.915\n\n\n\n\n\nShow code\n# Predict probability on test data\nglm.probs &lt;- predict(glm.fit, test, type = \"response\")\n\n\nWe fit a logistic regression model predicting the log-odds of obesity (obese = \"yes\" vs. \"no\"). Exponentiating the estimated coefficients (\\(e^\\beta\\)) gives the odds ratios (OR), holding all other predictors constant: - Strong positive predictors (\\(\\text{OR} &gt; 1\\)): Having a family history of overweight (family_historyyes, \\(\\hat{\\beta} = 3.301\\), \\(\\text{OR} \\approx 27.14\\), \\(p &lt; 0.001\\)) and frequently eating high-calorie food (high_cal_foodyes, \\(\\hat{\\beta} = 2.067\\), \\(\\text{OR} \\approx 7.90\\), \\(p &lt; 0.001\\)) are associated with substantially higher odds of obesity. Older age (\\(\\hat{\\beta} = 0.086\\), \\(\\text{OR} \\approx 1.09\\), \\(p &lt; 0.001\\)), higher vegetable intake frequency (veg_freq, \\(\\hat{\\beta} = 0.552\\), \\(\\text{OR} \\approx 1.74\\), \\(p &lt; 0.001\\)), and more main meals per day (main_meals, \\(\\hat{\\beta} = 0.184\\), \\(\\text{OR} \\approx 1.20\\), \\(p = 0.043\\)) also show positive associations. - Protective predictors (\\(\\text{OR} &lt; 1\\)): Monitoring daily calories (calorie_monitoryes, \\(\\hat{\\beta} = -2.920\\), \\(\\text{OR} \\approx 0.054\\), \\(p = 0.005\\)) and higher physical activity (phys_activity, \\(\\hat{\\beta} = -0.272\\), \\(\\text{OR} \\approx 0.76\\), \\(p &lt; 0.001\\)) significantly reduce the odds of obesity. Compared to public transportation, commuting by automobile (\\(\\text{OR} \\approx 0.28\\), \\(p &lt; 0.001\\)) or walking (\\(\\text{OR} \\approx 0.13\\), \\(p = 0.002\\)) is also associated with lower odds. - Quasi-complete separation note: The snacking coefficients exhibit unusually large standard errors (\\(\\approx 375.77\\), \\(p &gt; 0.96\\)). This occurs because 0 obese individuals in the training set fall into the baseline snacking = \"no\" category, leading to separation where maximum likelihood estimates become unstable."
   },
   {
     "objectID": "classification.html#lda-qda-and-naive-bayes",
     "href": "classification.html#lda-qda-and-naive-bayes",
     "title": "Classification",
     "section": "LDA, QDA and Naive Bayes",
-    "text": "LDA, QDA and Naive Bayes\nTo do: fit each model on the training set."
+    "text": "LDA, QDA and Naive Bayes\n\n\nShow code\n# Fit the three models on the training set\nlda.fit &lt;- lda(update(f, obese ~ .), data = train)\nqda.fit &lt;- qda(update(f, obese ~ . - snacking), data = train) # preventing rank deficiency\nnb.fit  &lt;- naiveBayes(update(f, obese ~ .), data = train)\n\n# Posterior probability for \"yes\" on the test set\nlda.probs &lt;- predict(lda.fit, test)$posterior[, \"yes\"]\nqda.probs &lt;- predict(qda.fit, test)$posterior[, \"yes\"]\nnb.probs  &lt;- predict(nb.fit,  test, type = \"raw\")[, \"yes\"]\n\n\nWe fit three generative classifiers on the training set: Linear Discriminant Analysis (LDA), Quadratic Discriminant Analysis (QDA), and Naive Bayes. Because QDA estimates a separate covariance matrix \\(\\Sigma_k\\) for each class and 0 obese observations belong to the baseline snacking = \"no\" level, the resulting dummy variables are linearly dependent within the \"yes\" group, causing rank deficiency. Accordingly, snacking is excluded from the QDA formula while retained in LDA (which pools a shared \\(\\Sigma\\) across classes) and Naive Bayes (which assumes conditional independence across predictors)."
   },
   {
     "objectID": "classification.html#knn",
     "href": "classification.html#knn",
     "title": "Classification",
     "section": "KNN",
-    "text": "KNN\nTo do: standardize predictors, try several values of K, plot test error vs K."
+    "text": "KNN\n\n\nShow code\n# Turn predictors into matrix (excluding Intercept)\ntrain.X.raw &lt;- model.matrix(f, data = train)[, -1]\ntest.X.raw  &lt;- model.matrix(f, data = test)[, -1]\n\n# Standardize by mean and SD of the training set (preventing data leakage from test)\ntrain.X &lt;- scale(train.X.raw)\ntest.X  &lt;- scale(test.X.raw,\n                 center = attr(train.X, \"scaled:center\"),\n                 scale  = attr(train.X, \"scaled:scale\"))\n\ntrain.Y &lt;- train$obese\ntest.Y  &lt;- test$obese\n\n# Test various K and calculate test error rate\nk_vals  &lt;- c(1, 3, 5, 7, 9, 11, 15, 21, 31, 41)\nknn.err &lt;- numeric(length(k_vals))\n\nfor (i in seq_along(k_vals)) {\n  set.seed(2026)\n  knn.pred &lt;- knn(train.X, test.X, train.Y, k = k_vals[i])\n  knn.err[i] &lt;- mean(knn.pred != test.Y)\n}\n\n# Plot Test Error vs K\nplot(k_vals, knn.err, type = \"b\", pch = 19,\n     xlab = \"K\", ylab = \"Test Error Rate\",\n     main = \"KNN Classification: Test Error vs. K\")\n\n\n\n\n\n\n\n\n\nShow code\n# Rerun with best K and take P(\"yes\") to plot ROC/AUC\nbest_k &lt;- k_vals[which.min(knn.err)]\nset.seed(2026)\nknn.best &lt;- knn(train.X, test.X, train.Y, k = best_k, prob = TRUE)\nwin.prob &lt;- attr(knn.best, \"prob\")\nknn.probs &lt;- ifelse(knn.best == \"yes\", win.prob, 1 - win.prob)\n\n\nAll predictors are converted to numeric dummy variables and standardized using the training set mean and standard deviation so that features on larger scales do not dominate Euclidean distances. Evaluating \\(K \\in \\{1, 3, 5, 7, 9, 11, 15, 21, 31, 41\\}\\), the test error rate is minimized at \\(K = 1\\), achieving a test error rate of 10.21%. As \\(K\\) increases beyond 11, the test error rises steadily toward 19% at \\(K = 41\\), indicating that excessive smoothing (higher bias) degrades performance and that the true decision boundary separating obese and non-obese lifestyle profiles is highly localized and non-linear."
   },
   {
     "objectID": "classification.html#model-evaluation-test-set",
     "href": "classification.html#model-evaluation-test-set",
     "title": "Classification",
     "section": "Model evaluation (test set)",
-    "text": "Model evaluation (test set)\nTo do: confusion matrix, error rate, false positive rate and false negative rate for each model."
+    "text": "Model evaluation (test set)\n\n\nShow code\neval_clf &lt;- function(probs, actual, threshold = 0.5) {\n  pred &lt;- factor(ifelse(probs &gt;= threshold, \"yes\", \"no\"), levels = c(\"no\", \"yes\"))\n  cm &lt;- table(Predicted = pred, Actual = actual)\n  \n  TP &lt;- cm[\"yes\", \"yes\"]\n  FP &lt;- cm[\"yes\", \"no\"]\n  TN &lt;- cm[\"no\",  \"no\"]\n  FN &lt;- cm[\"no\",  \"yes\"]\n  \n  err &lt;- mean(pred != actual)\n  fpr &lt;- FP / (FP + TN)\n  fnr &lt;- FN / (FN + TP)\n  \n  list(cm = cm, error = err, fpr = fpr, fnr = fnr)\n}\n\nprobs_list &lt;- list(\n  \"Logistic Regression\" = glm.probs,\n  \"LDA\"                 = lda.probs,\n  \"QDA\"                 = qda.probs,\n  \"Naive Bayes\"         = nb.probs,\n  \"KNN (Best K)\"        = knn.probs\n)\n\nresults &lt;- lapply(probs_list, eval_clf, actual = test.Y)\n\n# Print Confusion Matrix for each model \nfor (m in names(results)) {\n  cat(\"\\n###\", m, \"\\n\")\n  print(results[[m]]$cm)\n}\n\n\n\n### Logistic Regression \n         Actual\nPredicted  no yes\n      no  231  35\n      yes 104 257\n\n### LDA \n         Actual\nPredicted  no yes\n      no  237  37\n      yes  98 255\n\n### QDA \n         Actual\nPredicted  no yes\n      no  192   9\n      yes 143 283\n\n### Naive Bayes \n         Actual\nPredicted  no yes\n      no  241  46\n      yes  94 246\n\n### KNN (Best K) \n         Actual\nPredicted  no yes\n      no  295  24\n      yes  40 268\n\n\nAt the default 0.50 probability threshold on the test set (\\(n = 627\\): 335 \"no\", 292 \"yes\"): - KNN (Best K) achieves the lowest overall error rate (0.1021), misclassifying only 40 non-obese and 24 obese individuals, with both low false positive rate (FPR = 0.1194) and low false negative rate (FNR = 0.0822). - LDA (0.2153), Logistic Regression (0.2217), and Naive Bayes (0.2233) perform similarly, with moderate FPRs (0.2806–0.3104) and FNRs (0.1199–0.1575). - QDA produces the lowest FNR (0.0308, missing only 9 obese individuals) but suffers from a high FPR (0.4269, 143 false alarms), resulting in the highest overall error rate (0.2424)."
   },
   {
     "objectID": "classification.html#roc-curve-and-auc",
     "href": "classification.html#roc-curve-and-auc",
     "title": "Classification",
     "section": "ROC curve and AUC",
-    "text": "ROC curve and AUC\nTo do: ROC curves and AUC for each model."
+    "text": "ROC curve and AUC\n\n\nShow code\ncalc_roc &lt;- function(probs, actual) {\n  y &lt;- ifelse(actual == \"yes\", 1, 0)\n  ord &lt;- order(probs, decreasing = TRUE)\n  y_ord &lt;- y[ord]\n  \n  tpr &lt;- c(0, cumsum(y_ord) / sum(y_ord))\n  fpr &lt;- c(0, cumsum(1 - y_ord) / sum(1 - y_ord))\n  auc &lt;- sum(diff(fpr) * (head(tpr, -1) + tail(tpr, -1)) / 2)\n  \n  list(fpr = fpr, tpr = tpr, auc = auc)\n}\n\nroc_list &lt;- lapply(probs_list, calc_roc, actual = test.Y)\ncols &lt;- c(\"#E74C3C\", \"#3498DB\", \"#2ECC71\", \"#9B59B6\", \"#F39C12\")\n\nplot(roc_list[[1]]$fpr, roc_list[[1]]$tpr, type = \"l\", col = cols[1], lwd = 2,\n     xlab = \"False Positive Rate\", ylab = \"True Positive Rate\",\n     main = \"ROC Curves on Test Set\")\nabline(0, 1, lty = 2, col = \"gray60\")\n\nfor (i in 2:length(roc_list)) {\n  lines(roc_list[[i]]$fpr, roc_list[[i]]$tpr, col = cols[i], lwd = 2)\n}\n\nauc_vals &lt;- sapply(roc_list, function(x) x$auc)\nlegend(\"bottomright\",\n       legend = paste0(names(roc_list), \" (AUC = \", round(auc_vals, 3), \")\"),\n       col = cols, lwd = 2, cex = 0.7, inset = 0.02, bty = \"n\")\n\n\n\n\n\n\n\n\n\nEvaluating performance across all possible classification thresholds, QDA achieves the highest AUC (0.8979), followed closely by Logistic Regression (0.8685), LDA (0.8638), and Naive Bayes (0.8589). Interestingly, although KNN has the lowest test error at threshold 0.50, it records the lowest AUC (0.8430). As shown in the ROC plot, KNN’s curve rises sharply in discrete steps rather than smoothly because with \\(K = 1\\), KNN produces binary probability estimates (0 or 1), resulting in a single piecewise-linear corner rather than a smooth curve, limiting its ranking resolution across extreme thresholds."
   },
   {
     "objectID": "classification.html#threshold",
     "href": "classification.html#threshold",
     "title": "Classification",
     "section": "Threshold",
-    "text": "Threshold\nTo do: how do the error rates change if we move the threshold away from 0.5?"
+    "text": "Threshold\n\n\nShow code\nthresh_seq &lt;- seq(0.05, 0.95, by = 0.05)\nthresh_df &lt;- do.call(rbind, lapply(thresh_seq, function(t) {\n  r &lt;- eval_clf(glm.probs, test.Y, threshold = t)\n  data.frame(Threshold = t, Error = r$error, FPR = r$fpr, FNR = r$fnr)\n}))\n\nplot(thresh_df$Threshold, thresh_df$Error, type = \"l\", lwd = 2, ylim = c(0, 1),\n     xlab = \"Threshold\", ylab = \"Error Rate\",\n     main = \"Error Rate, FPR, and FNR vs. Threshold (Logistic Regression)\",\n     cex.main = 0.95)\nlines(thresh_df$Threshold, thresh_df$FPR, col = \"darkorange\", lwd = 2)\nlines(thresh_df$Threshold, thresh_df$FNR, col = \"steelblue\",  lwd = 2)\nabline(v = 0.5, lty = 2, col = \"gray50\")\nlegend(\"topleft\", legend = c(\"Overall Error\", \"False Positive\", \"False Negative\"),\n       col = c(\"black\", \"darkorange\", \"steelblue\"), lwd = 2, cex = 0.8, bty = \"n\")\n\n\n\n\n\n\n\n\n\nMoving the classification threshold away from 0.50 for Logistic Regression illustrates the direct trade-off between FPR and FNR: - Lowering the threshold below 0.50 (e.g., to 0.30–0.40) makes the classifier more aggressive in predicting \"yes\", driving FNR down toward 0 while increasing FPR to roughly 0.35–0.40, leaving overall error nearly flat around 0.21. - Raising the threshold above 0.50 reduces false alarms (FPR drops toward 0) at the cost of a steep rise in FNR (exceeding 0.40 around threshold 0.70 and approaching 1.0 at 0.90), which sharply increases overall error.\nIn a health screening context where failing to identify an obese individual (false negative) is costlier than a false alarm, a slightly lower threshold (around 0.35–0.40) is preferable to minimize FNR without sacrificing overall accuracy."
   },
   {
     "objectID": "classification.html#comparison",
     "href": "classification.html#comparison",
     "title": "Classification",
     "section": "Comparison",
-    "text": "Comparison\nTo do: summary table of all models. Which works best, and why?"
+    "text": "Comparison\n\n\nShow code\nsummary_tbl &lt;- data.frame(\n  Model      = names(results),\n  Error_Rate = round(sapply(results, function(x) x$error), 4),\n  FPR        = round(sapply(results, function(x) x$fpr),   4),\n  FNR        = round(sapply(results, function(x) x$fnr),   4),\n  AUC        = round(auc_vals, 4)\n)\nknitr::kable(summary_tbl, row.names = FALSE,\n             caption = \"Test Set Performance Comparison\")\n\n\n\nTest Set Performance Comparison\n\n\nModel\nError_Rate\nFPR\nFNR\nAUC\n\n\n\n\nLogistic Regression\n0.2217\n0.3104\n0.1199\n0.8685\n\n\nLDA\n0.2153\n0.2925\n0.1267\n0.8638\n\n\nQDA\n0.2424\n0.4269\n0.0308\n0.8979\n\n\nNaive Bayes\n0.2233\n0.2806\n0.1575\n0.8589\n\n\nKNN (Best K)\n0.1021\n0.1194\n0.0822\n0.8430\n\n\n\n\n\nWhich model works best, and why? - Best overall classifier at threshold 0.50 — KNN: KNN cuts the test error rate in half (10.21% vs. 21.53%–24.24% for parametric models) with well-balanced FPR (11.94%) and FNR (8.22%). In terms of the bias–variance trade-off, parametric models with linear boundaries (Logistic Regression, LDA) and strong independence assumptions (Naive Bayes) suffer from higher bias when the true decision boundary separating obese and non-obese lifestyle profiles is non-linear. KNN’s non-parametric flexibility captures these local, non-linear patterns much more effectively. - Best probability ranking & interpretability — QDA / Logistic Regression: If the goal is risk ranking across all thresholds rather than hard classification at 0.50, QDA achieves the strongest discrimination (AUC = 0.8979) thanks to its quadratic decision boundary (despite needing a higher threshold to curb its 42.69% FPR at 0.50). Meanwhile, Logistic Regression (AUC = 0.8685) remains the most interpretable option, clearly quantifying how specific habits (family history, high-calorie food, calorie monitoring, physical activity) shift the odds of obesity."
   },
   {
     "objectID": "conclusion.html",
     "href": "conclusion.html",
     "title": "Conclusion",
     "section": "",
-    "text": "To do: table with the test results of all models from the Regression and Classification pages."
+    "text": "Habits help predict obesity: AUC 0.84–0.90 on the full data, but only 0.67 on real data. Our choice: logistic regression, the most robust and easiest to interpret."
+  },
+  {
+    "objectID": "conclusion.html#answer",
+    "href": "conclusion.html#answer",
+    "title": "Conclusion",
+    "section": "",
+    "text": "Habits help predict obesity: AUC 0.84–0.90 on the full data, but only 0.67 on real data. Our choice: logistic regression, the most robust and easiest to interpret."
   },
   {
     "objectID": "conclusion.html#model-comparison",
     "href": "conclusion.html#model-comparison",
     "title": "Conclusion",
-    "section": "",
-    "text": "To do: table with the test results of all models from the Regression and Classification pages."
+    "section": "Model comparison",
+    "text": "Model comparison\n\n\n\nRegression (BMI)\nTest RMSE\n\n\n\n\nLinear regression\n6.04\n\n\nKNN (K = 6)\n3.62\n\n\n\n\n\n\nClassification (test set)\nError rate\nAUC\n\n\n\n\nLogistic regression\n0.222\n0.869\n\n\nLDA\n0.215\n0.864\n\n\nQDA\n0.242\n0.898\n\n\nNaive Bayes\n0.223\n0.859\n\n\nKNN (K = 1)\n0.102\n0.843"
+  },
+  {
+    "objectID": "conclusion.html#checking-the-result-on-real-data-only",
+    "href": "conclusion.html#checking-the-result-on-real-data-only",
+    "title": "Conclusion",
+    "section": "Checking the result on real data only",
+    "text": "Checking the result on real data only\nReal survey answers are whole numbers, while SMOTE rows have decimals. This lets us separate the real people (about a quarter of the data). We compared the models again, averaged over 50 random 70/30 splits:\n\n\n\n\nAll data\nReal data only\n\n\n\n\nShare obese\n47%\n12%\n\n\nLogistic regression: error / AUC\n0.23 / 0.86\n0.13 / 0.67\n\n\nKNN (K = 1): error / AUC\n0.12 / 0.88\n0.20 / 0.51\n\n\n\n71% of synthetic test rows have a near-identical “twin” in the training set, but only 9% of real test rows do. KNN’s advantage comes from these twins. Logistic regression is more robust."
   },
   {
     "objectID": "conclusion.html#main-findings",
     "href": "conclusion.html#main-findings",
     "title": "Conclusion",
     "section": "Main findings",
-    "text": "Main findings\nTo do: which habits are most strongly associated with obesity, and which model predicts best."
+    "text": "Main findings\n\nHigher obesity: family history (OR ≈ 27), high-calorie food (OR ≈ 8), age\nLower obesity: calorie monitoring (OR ≈ 0.05), physical activity (OR ≈ 0.76)\nSurprising: more vegetables and snacking “Sometimes” go with higher BMI (association, not causation)"
   },
   {
     "objectID": "conclusion.html#limitations",
     "href": "conclusion.html#limitations",
     "title": "Conclusion",
     "section": "Limitations",
-    "text": "Limitations\n\nMost of the data was computer-generated (SMOTE), which created unrealistic patterns (e.g. gender by obesity level)\nData only from Mexico, Peru and Colombia, so results may not generalize to other countries\nOur models show associations, not causal effects"
-  },
-  {
-    "objectID": "conclusion.html#future-work",
-    "href": "conclusion.html#future-work",
-    "title": "Conclusion",
-    "section": "Future work",
-    "text": "Future work\nTo do"
+    "text": "Limitations\n\nMostly synthetic data (SMOTE): artificial class balance, near-duplicate “twins”, unrealistic patterns\nOnly three Latin American countries\nAssociation, not causation; self-reported habits"
   },
   {
     "objectID": "regression.html",
@@ -235,13 +277,13 @@
     "href": "regression.html#knn",
     "title": "Regression",
     "section": "KNN",
-    "text": "KNN\n\n\nShow code\ndummies &lt;- dummyVars(f, data = train)\nX_train &lt;- predict(dummies, newdata = train)\nX_test &lt;- predict(dummies, newdata = test)\n\npreProc &lt;- preProcess(X_train, method = c(\"center\", \"scale\"))\nX_train_scaled &lt;- predict(preProc, X_train)\nX_test_scaled &lt;- predict(preProc, X_test)\n\nk_values &lt;- 1:50\nknn_reg_results &lt;-tibble(\n  K = k_values, \n  Test_RMSE = map_dbl(k_values, function(k){\n    fit &lt;- knn.reg(train = X_train_scaled, test = X_test_scaled, y = train$bmi, k = k)\n    sqrt(mean((test$bmi - fit$pred)^2))\n  })\n)\n\nbest_knn_reg &lt;- knn_reg_results %&gt;% slice_min(Test_RMSE, n = 1)\nbest_knn_reg %&gt;%\n  mutate(Test_RMSE = round(Test_RMSE, 3)) %&gt;%\n  kable(col.names = c(\"Best K\", \"Test RMSE\"))\n\n\n\n\n\nBest K\nTest RMSE\n\n\n\n\n6\n3.634\n\n\n\n\n\nShow code\nggplot(knn_reg_results, aes(x = K, y = Test_RMSE)) + \n  geom_line(color = \"#89CFF0\", linewidth = 1) + \n  geom_point(color = \"#89CFF0\") + \n  geom_point(data = best_knn_reg, color = \"#F4A6C0\", size = 3.5) + \n  labs(\n    title = \"KNN Regression: Test RMSE vs K\", \n    subtitle = paste0(\"Best K =\", best_knn_reg$K, \"(Test RMSE =\", round(best_knn_reg$Test_RMSE, 3), \")\"),\n    x = \"K (Number of neighbours\",\n    y = \"Test RMSE (BMI)\"\n  ) + \n  theme_minimal()"
+    "text": "KNN\n\n\nShow code\ndummies &lt;- dummyVars(f, data = train)\nX_train &lt;- predict(dummies, newdata = train)\nX_test &lt;- predict(dummies, newdata = test)\n\npreProc &lt;- preProcess(X_train, method = c(\"center\", \"scale\"))\nX_train_scaled &lt;- predict(preProc, X_train)\nX_test_scaled &lt;- predict(preProc, X_test)\n\nk_values &lt;- 1:50\nknn_reg_results &lt;-tibble(\n  K = k_values, \n  Test_RMSE = map_dbl(k_values, function(k){\n    fit &lt;- knn.reg(train = X_train_scaled, test = X_test_scaled, y = train$bmi, k = k)\n    sqrt(mean((test$bmi - fit$pred)^2))\n  })\n)\n\nbest_knn_reg &lt;- knn_reg_results %&gt;% slice_min(Test_RMSE, n = 1)\nbest_knn_reg %&gt;%\n  mutate(Test_RMSE = round(Test_RMSE, 3)) %&gt;%\n  kable(col.names = c(\"Best K\", \"Test RMSE\"))\n\n\n\n\n\nBest K\nTest RMSE\n\n\n\n\n6\n3.616\n\n\n\n\n\nShow code\nggplot(knn_reg_results, aes(x = K, y = Test_RMSE)) + \n  geom_line(color = \"#89CFF0\", linewidth = 1) + \n  geom_point(color = \"#89CFF0\") + \n  geom_point(data = best_knn_reg, color = \"#F4A6C0\", size = 3.5) + \n  labs(\n    title = \"KNN Regression: Test RMSE vs K\", \n    subtitle = paste0(\"Best K =\", best_knn_reg$K, \"(Test RMSE =\", round(best_knn_reg$Test_RMSE, 3), \")\"),\n    x = \"K (Number of neighbours\",\n    y = \"Test RMSE (BMI)\"\n  ) + \n  theme_minimal()"
   },
   {
     "objectID": "regression.html#comparison",
     "href": "regression.html#comparison",
     "title": "Regression",
     "section": "Comparison",
-    "text": "Comparison\nAfter dummy encoding the predictors from f and standardizing features using only the training set, we evaluated KNN regression across K=1, …, 50 on the test set. Test RMSE reaches its minimum at K = 6 with a test RMSE of 3,634 BMI units.\n\nSmall K: predictors rely on on very few neighbors, leading to higher variance and a higher test error (around 4,2 at K=1)\nOptimal K (6): Balances flexibility and stability, achieving the lowest test error.\nLarge K: Averaging over too many neighbors smooths out local patterns, increasing bias and pushing test RMSE upward towards 4,5.\n\nKNN regression achieves a lower error on the test set, suggesting non-linear relationships that neighborhood averaging captures well but regular linear regression does not."
+    "text": "Comparison\nAfter dummy encoding the predictors from f and standardizing features using only the training set, we evaluated KNN regression across K=1, …, 50 on the test set. Test RMSE reaches its minimum at K = 6 with a test RMSE of 3,616 BMI units.\n\nSmall K: predictors rely on on very few neighbors, leading to higher variance and a higher test error (around 4,2 at K=1)\nOptimal K (6): Balances flexibility and stability, achieving the lowest test error.\nLarge K: Averaging over too many neighbors smooths out local patterns, increasing bias and pushing test RMSE upward towards 4,5.\n\nKNN regression achieves a lower error on the test set, suggesting non-linear relationships that neighborhood averaging captures well but regular linear regression does not.\n\n\nShow code\npred_base  &lt;- predict(lm_base, newdata = test)\npred_inter &lt;- predict(lm_inter, newdata = test)\n\nmse_base   &lt;- mean((test$bmi - pred_base)^2)\nrmse_base  &lt;- sqrt(mse_base)\n\nmse_inter  &lt;- mean((test$bmi - pred_inter)^2)\nrmse_inter &lt;- sqrt(mse_inter)\n\ncomparison_tbl &lt;- tibble(\n  Model = c(\n    \"Linear Regression (Baseline)\",\n    \"Linear Regression (+ age:family_history)\",\n    paste0(\"KNN Regression (K = \", best_knn_reg$K, \")\")\n  ),\n  Test_MSE = c(mse_base, mse_inter, best_knn_reg$Test_RMSE^2),\n  Test_RMSE = c(rmse_base, rmse_inter, best_knn_reg$Test_RMSE)\n)\n\ncomparison_tbl %&gt;%\n  mutate(across(where(is.numeric), ~ round(.x, 3))) %&gt;%\n  kable(col.names = c(\"Model\", \"Test MSE\", \"Test RMSE\"))\n\n\n\n\n\nModel\nTest MSE\nTest RMSE\n\n\n\n\nLinear Regression (Baseline)\n36.444\n6.037\n\n\nLinear Regression (+ age:family_history)\n36.358\n6.030\n\n\nKNN Regression (K = 6)\n13.073\n3.616"
   }
 ]

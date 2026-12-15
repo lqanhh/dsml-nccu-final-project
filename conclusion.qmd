@@ -2,20 +2,45 @@
 title: "Conclusion"
 ---
 
+## Answer
+
+Habits help predict obesity: AUC 0.84–0.90 on the full data, but only 0.67 on real data. Our choice: **logistic regression**, the most robust and easiest to interpret.
+
 ## Model comparison
 
-*To do: table with the test results of all models from the Regression and Classification pages.*
+| Regression (BMI)  | Test RMSE |
+|-------------------|-----------|
+| Linear regression | 6.04      |
+| KNN (K = 6)       | 3.62      |
+
+| Classification (test set) | Error rate | AUC       |
+|---------------------------|------------|-----------|
+| Logistic regression       | 0.222      | 0.869     |
+| LDA                       | 0.215      | 0.864     |
+| QDA                       | 0.242      | **0.898** |
+| Naive Bayes               | 0.223      | 0.859     |
+| KNN (K = 1)               | **0.102**  | 0.843     |
+
+## Checking the result on real data only
+
+Real survey answers are whole numbers, while SMOTE rows have decimals. This lets us separate the real people (about a quarter of the data). We compared the models again, averaged over 50 random 70/30 splits:
+
+|                                  | All data    | Real data only  |
+|----------------------------------|-------------|-----------------|
+| Share obese                      | 47%         | 12%             |
+| Logistic regression: error / AUC | 0.23 / 0.86 | 0.13 / **0.67** |
+| KNN (K = 1): error / AUC         | 0.12 / 0.88 | 0.20 / **0.51** |
+
+71% of synthetic test rows have a near-identical "twin" in the training set, but only 9% of real test rows do. **KNN's advantage comes from these twins. Logistic regression is more robust.**
 
 ## Main findings
 
-*To do: which habits are most strongly associated with obesity, and which model predicts best.*
+- **Higher obesity**: family history (OR ≈ 27), high-calorie food (OR ≈ 8), age
+- **Lower obesity**: calorie monitoring (OR ≈ 0.05), physical activity (OR ≈ 0.76)
+- **Surprising**: more vegetables and snacking "Sometimes" go with higher BMI (association, not causation)
 
 ## Limitations
 
-- Most of the data was computer-generated (SMOTE), which created unrealistic patterns (e.g. gender by obesity level)
-- Data only from Mexico, Peru and Colombia, so results may not generalize to other countries
-- Our models show associations, not causal effects
-
-## Future work
-
-*To do*
+- Mostly synthetic data (SMOTE): artificial class balance, near-duplicate "twins", unrealistic patterns
+- Only three Latin American countries
+- Association, not causation; self-reported habits

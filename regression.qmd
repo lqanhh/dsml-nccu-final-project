@@ -145,7 +145,7 @@ ggplot(knn_reg_results, aes(x = K, y = Test_RMSE)) +
 
 ## Comparison
 
-After dummy encoding the predictors from f and standardizing features using only the training set, we evaluated KNN regression across K=1, ..., 50 on the test set. Test RMSE reaches its minimum at K = 6 with a test RMSE of 3,634 BMI units.
+After dummy encoding the predictors from f and standardizing features using only the training set, we evaluated KNN regression across K=1, ..., 50 on the test set. Test RMSE reaches its minimum at K = 6 with a test RMSE of 3,616 BMI units.
 
 - Small K: predictors rely on on very few neighbors, leading to higher variance and a higher test error (around 4,2 at K=1)
 
@@ -154,3 +154,29 @@ After dummy encoding the predictors from f and standardizing features using only
 - Large K: Averaging over too many neighbors smooths out local patterns, increasing bias and pushing test RMSE upward towards 4,5.
 
 KNN regression achieves a lower error on the test set, suggesting non-linear relationships that neighborhood averaging captures well but regular linear regression does not.
+
+```{r}
+
+pred_base  <- predict(lm_base, newdata = test)
+pred_inter <- predict(lm_inter, newdata = test)
+
+mse_base   <- mean((test$bmi - pred_base)^2)
+rmse_base  <- sqrt(mse_base)
+
+mse_inter  <- mean((test$bmi - pred_inter)^2)
+rmse_inter <- sqrt(mse_inter)
+
+comparison_tbl <- tibble(
+  Model = c(
+    "Linear Regression (Baseline)",
+    "Linear Regression (+ age:family_history)",
+    paste0("KNN Regression (K = ", best_knn_reg$K, ")")
+  ),
+  Test_MSE = c(mse_base, mse_inter, best_knn_reg$Test_RMSE^2),
+  Test_RMSE = c(rmse_base, rmse_inter, best_knn_reg$Test_RMSE)
+)
+
+comparison_tbl %>%
+  mutate(across(where(is.numeric), ~ round(.x, 3))) %>%
+  kable(col.names = c("Model", "Test MSE", "Test RMSE"))
+```
