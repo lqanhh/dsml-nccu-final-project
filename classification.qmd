@@ -34,7 +34,7 @@ test$obese  <- factor(test$obese,  levels = c("no", "yes"))
 
 ## Goal
 
-Our goal is to predict whether an individual is obese (`yes`/`no`) using only eating habits and lifestyle predictors, excluding direct anthropometric measurements (`height`, `weight`, `bmi`, and `obesity_level`) to prevent data leakage. We fit and compare five classification models—Logistic Regression, LDA, QDA, Naive Bayes, and KNN—on the shared 70/30 train/test split.
+Our goal is to predict whether an individual is obese (`yes`/`no`) using only eating habits and lifestyle predictors, excluding direct anthropometric measurements (`height`, `weight`, `bmi`, and `obesity_level`) to prevent data leakage. We fit and compare five classification models---Logistic Regression, LDA, QDA, Naive Bayes, and KNN---on the shared 70/30 train/test split.
 
 ## Logistic regression
 
@@ -55,9 +55,12 @@ glm.probs <- predict(glm.fit, test, type = "response")
 ```
 
 We fit a logistic regression model predicting the log-odds of obesity (`obese = "yes"` vs. `"no"`). Exponentiating the estimated coefficients ($e^\beta$) gives the **odds ratios (OR)**, holding all other predictors constant:
-- **Strong positive predictors ($\text{OR} > 1$)**: Having a family history of overweight (`family_historyyes`, $\hat{\beta} = 3.301$, $\text{OR} \approx 27.14$, $p < 0.001$) and frequently eating high-calorie food (`high_cal_foodyes`, $\hat{\beta} = 2.067$, $\text{OR} \approx 7.90$, $p < 0.001$) are associated with substantially higher odds of obesity. Older age ($\hat{\beta} = 0.086$, $\text{OR} \approx 1.09$, $p < 0.001$), higher vegetable intake frequency (`veg_freq`, $\hat{\beta} = 0.552$, $\text{OR} \approx 1.74$, $p < 0.001$), and more main meals per day (`main_meals`, $\hat{\beta} = 0.184$, $\text{OR} \approx 1.20$, $p = 0.043$) also show positive associations.
-- **Protective predictors ($\text{OR} < 1$)**: Monitoring daily calories (`calorie_monitoryes`, $\hat{\beta} = -2.920$, $\text{OR} \approx 0.054$, $p = 0.005$) and higher physical activity (`phys_activity`, $\hat{\beta} = -0.272$, $\text{OR} \approx 0.76$, $p < 0.001$) significantly reduce the odds of obesity. Compared to public transportation, commuting by automobile ($\text{OR} \approx 0.28$, $p < 0.001$) or walking ($\text{OR} \approx 0.13$, $p = 0.002$) is also associated with lower odds.
-- **Quasi-complete separation note**: The snacking coefficients exhibit unusually large standard errors ($\approx 375.77$, $p > 0.96$). This occurs because 0 obese individuals in the training set fall into the baseline `snacking = "no"` category, leading to separation where maximum likelihood estimates become unstable.
+
+-   **Strong positive predictors (**$\text{OR} > 1$): Having a family history of overweight (`family_historyyes`, $\hat{\beta} = 3.301$, $\text{OR} \approx 27.14$, $p < 0.001$) and frequently eating high-calorie food (`high_cal_foodyes`, $\hat{\beta} = 2.067$, $\text{OR} \approx 7.90$, $p < 0.001$) are associated with substantially higher odds of obesity. Older age ($\hat{\beta} = 0.086$, $\text{OR} \approx 1.09$, $p < 0.001$), higher vegetable intake frequency (`veg_freq`, $\hat{\beta} = 0.552$, $\text{OR} \approx 1.74$, $p < 0.001$), and more main meals per day (`main_meals`, $\hat{\beta} = 0.184$, $\text{OR} \approx 1.20$, $p = 0.043$) also show positive associations.
+
+-   **Protective predictors (**$\text{OR} < 1$): Monitoring daily calories (`calorie_monitoryes`, $\hat{\beta} = -2.920$, $\text{OR} \approx 0.054$, $p = 0.005$) and higher physical activity (`phys_activity`, $\hat{\beta} = -0.272$, $\text{OR} \approx 0.76$, $p < 0.001$) significantly reduce the odds of obesity. Compared to public transportation, commuting by automobile ($\text{OR} \approx 0.28$, $p < 0.001$) or walking ($\text{OR} \approx 0.13$, $p = 0.002$) is also associated with lower odds.
+
+-   **Quasi-complete separation note**: The snacking coefficients exhibit unusually large standard errors ($\approx 375.77$, $p > 0.96$). This occurs because 0 obese individuals in the training set fall into the baseline `snacking = "no"` category, leading to separation where maximum likelihood estimates become unstable.
 
 ## LDA, QDA and Naive Bayes
 
@@ -152,10 +155,7 @@ for (m in names(results)) {
 }
 ```
 
-At the default 0.50 probability threshold on the test set ($n = 627$: 335 `"no"`, 292 `"yes"`):
-- **KNN (Best K)** achieves the lowest overall error rate **(0.1021)**, misclassifying only 40 non-obese and 24 obese individuals, with both low false positive rate **(FPR = 0.1194)** and low false negative rate **(FNR = 0.0822)**.
-- **LDA (0.2153), Logistic Regression (0.2217), and Naive Bayes (0.2233)** perform similarly, with moderate FPRs **(0.2806–0.3104)** and FNRs **(0.1199–0.1575)**.
-- **QDA** produces the lowest FNR (**0.0308**, missing only 9 obese individuals) but suffers from a high FPR (**0.4269**, 143 false alarms), resulting in the highest overall error rate (**0.2424**).
+At the default 0.50 probability threshold on the test set ($n = 627$: 335 `"no"`, 292 `"yes"`): - **KNN (Best K)** achieves the lowest overall error rate **(0.1021)**, misclassifying only 40 non-obese and 24 obese individuals, with both low false positive rate **(FPR = 0.1194)** and low false negative rate **(FNR = 0.0822)**. - **LDA (0.2153), Logistic Regression (0.2217), and Naive Bayes (0.2233)** perform similarly, with moderate FPRs **(0.2806--0.3104)** and FNRs **(0.1199--0.1575)**. - **QDA** produces the lowest FNR (**0.0308**, missing only 9 obese individuals) but suffers from a high FPR (**0.4269**, 143 false alarms), resulting in the highest overall error rate (**0.2424**).
 
 ## ROC curve and AUC
 
@@ -212,11 +212,9 @@ legend("topleft", legend = c("Overall Error", "False Positive", "False Negative"
        col = c("black", "darkorange", "steelblue"), lwd = 2, cex = 0.8, bty = "n")
 ```
 
-Moving the classification threshold away from 0.50 for Logistic Regression illustrates the direct trade-off between **FPR** and **FNR**:
-- **Lowering the threshold below 0.50** (e.g., to 0.30–0.40) makes the classifier more aggressive in predicting `"yes"`, driving **FNR down toward 0** while increasing **FPR** to roughly 0.35–0.40, leaving overall error nearly flat around 0.21.
-- **Raising the threshold above 0.50** reduces false alarms (**FPR** drops toward 0) at the cost of a steep rise in **FNR** (exceeding 0.40 around threshold 0.70 and approaching 1.0 at 0.90), which sharply increases overall error.
+Moving the classification threshold away from 0.50 for Logistic Regression illustrates the direct trade-off between **FPR** and **FNR**: - **Lowering the threshold below 0.50** (e.g., to 0.30--0.40) makes the classifier more aggressive in predicting `"yes"`, driving **FNR down toward 0** while increasing **FPR** to roughly 0.35--0.40, leaving overall error nearly flat around 0.21. - **Raising the threshold above 0.50** reduces false alarms (**FPR** drops toward 0) at the cost of a steep rise in **FNR** (exceeding 0.40 around threshold 0.70 and approaching 1.0 at 0.90), which sharply increases overall error.
 
-In a health screening context where failing to identify an obese individual (false negative) is costlier than a false alarm, a slightly lower threshold (around **0.35–0.40**) is preferable to minimize FNR without sacrificing overall accuracy.
+In a health screening context where failing to identify an obese individual (false negative) is costlier than a false alarm, a slightly lower threshold (around **0.35--0.40**) is preferable to minimize FNR without sacrificing overall accuracy.
 
 ## Comparison
 
@@ -233,5 +231,7 @@ knitr::kable(summary_tbl, row.names = FALSE,
 ```
 
 **Which model works best, and why?**
-- **Best overall classifier at threshold 0.50 — KNN**: KNN cuts the test error rate in half (**10.21%** vs. **21.53%–24.24%** for parametric models) with well-balanced FPR (11.94%) and FNR (8.22%). In terms of the **bias–variance trade-off**, parametric models with linear boundaries (Logistic Regression, LDA) and strong independence assumptions (Naive Bayes) suffer from higher bias when the true decision boundary separating obese and non-obese lifestyle profiles is non-linear. KNN's non-parametric flexibility captures these local, non-linear patterns much more effectively.
-- **Best probability ranking & interpretability — QDA / Logistic Regression**: If the goal is risk ranking across all thresholds rather than hard classification at 0.50, **QDA** achieves the strongest discrimination (**AUC = 0.8979**) thanks to its quadratic decision boundary (despite needing a higher threshold to curb its 42.69% FPR at 0.50). Meanwhile, **Logistic Regression (AUC = 0.8685)** remains the most interpretable option, clearly quantifying how specific habits (family history, high-calorie food, calorie monitoring, physical activity) shift the odds of obesity.
+
+-   **Best overall classifier at threshold 0.50 --- KNN**: KNN cuts the test error rate in half (**10.21%** vs. **21.53%--24.24%** for parametric models) with well-balanced FPR (11.94%) and FNR (8.22%). In terms of the **bias--variance trade-off**, parametric models with linear boundaries (Logistic Regression, LDA) and strong independence assumptions (Naive Bayes) suffer from higher bias when the true decision boundary separating obese and non-obese lifestyle profiles is non-linear. KNN's non-parametric flexibility captures these local, non-linear patterns much more effectively.
+
+-   **Best probability ranking & interpretability --- QDA / Logistic Regression**: If the goal is risk ranking across all thresholds rather than hard classification at 0.50, **QDA** achieves the strongest discrimination (**AUC = 0.8979**) thanks to its quadratic decision boundary (despite needing a higher threshold to curb its 42.69% FPR at 0.50). Meanwhile, **Logistic Regression (AUC = 0.8685)** remains the most interpretable option, clearly quantifying how specific habits (family history, high-calorie food, calorie monitoring, physical activity) shift the odds of obesity.
