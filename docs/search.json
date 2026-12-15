@@ -186,28 +186,28 @@
     "href": "conclusion.html",
     "title": "Conclusion",
     "section": "",
-    "text": "Habits alone predict obesity fairly well (AUC 0.84–0.90), without height or weight."
+    "text": "Habits help predict obesity: AUC 0.84–0.90 on the full data, but only 0.67 on real data. Our choice: logistic regression, the most robust and easiest to interpret."
   },
   {
     "objectID": "conclusion.html#answer",
     "href": "conclusion.html#answer",
     "title": "Conclusion",
     "section": "",
-    "text": "Habits alone predict obesity fairly well (AUC 0.84–0.90), without height or weight."
+    "text": "Habits help predict obesity: AUC 0.84–0.90 on the full data, but only 0.67 on real data. Our choice: logistic regression, the most robust and easiest to interpret."
   },
   {
     "objectID": "conclusion.html#model-comparison",
     "href": "conclusion.html#model-comparison",
     "title": "Conclusion",
     "section": "Model comparison",
-    "text": "Model comparison\n\n\n\nRegression (BMI)\nTest RMSE\n\n\n\n\nLinear regression\n[to fill in]\n\n\nKNN (K = 6)\n3.62\n\n\n\n\n\n\nClassification (test set)\nError rate\nAUC\n\n\n\n\nLogistic regression\n0.222\n0.869\n\n\nLDA\n0.215\n0.864\n\n\nQDA\n0.242\n0.898\n\n\nNaive Bayes\n0.223\n0.859\n\n\nKNN (K = 1)\n0.102\n0.843"
+    "text": "Model comparison\n\n\n\nRegression (BMI)\nTest RMSE\n\n\n\n\nLinear regression\n6.04\n\n\nKNN (K = 6)\n3.62\n\n\n\n\n\n\nClassification (test set)\nError rate\nAUC\n\n\n\n\nLogistic regression\n0.222\n0.869\n\n\nLDA\n0.215\n0.864\n\n\nQDA\n0.242\n0.898\n\n\nNaive Bayes\n0.223\n0.859\n\n\nKNN (K = 1)\n0.102\n0.843"
   },
   {
-    "objectID": "conclusion.html#robustness-check-real-data-only",
-    "href": "conclusion.html#robustness-check-real-data-only",
+    "objectID": "conclusion.html#checking-the-result-on-real-data-only",
+    "href": "conclusion.html#checking-the-result-on-real-data-only",
     "title": "Conclusion",
-    "section": "Robustness check: real data only",
-    "text": "Robustness check: real data only\nReal survey answers are whole numbers, while SMOTE rows have decimals. This lets us separate the real people (about a quarter of the data). We compared the models again, averaged over 50 random 70/30 splits:\n\n\n\n\nAll data\nReal data only\n\n\n\n\nShare obese\n47%\n12%\n\n\nLogistic regression: error / AUC\n0.23 / 0.86\n0.13 / 0.67\n\n\nKNN (K = 1): error / AUC\n0.12 / 0.88\n0.20 / 0.51\n\n\n\n71% of synthetic test rows have a near-identical “twin” in the training set, but only 9% of real test rows do. KNN’s advantage comes from these twins. Logistic regression is more robust."
+    "section": "Checking the result on real data only",
+    "text": "Checking the result on real data only\nReal survey answers are whole numbers, while SMOTE rows have decimals. This lets us separate the real people (about a quarter of the data). We compared the models again, averaged over 50 random 70/30 splits:\n\n\n\n\nAll data\nReal data only\n\n\n\n\nShare obese\n47%\n12%\n\n\nLogistic regression: error / AUC\n0.23 / 0.86\n0.13 / 0.67\n\n\nKNN (K = 1): error / AUC\n0.12 / 0.88\n0.20 / 0.51\n\n\n\n71% of synthetic test rows have a near-identical “twin” in the training set, but only 9% of real test rows do. KNN’s advantage comes from these twins. Logistic regression is more robust."
   },
   {
     "objectID": "conclusion.html#main-findings",
@@ -277,13 +277,13 @@
     "href": "regression.html#knn",
     "title": "Regression",
     "section": "KNN",
-    "text": "KNN\n\n\nShow code\ndummies &lt;- dummyVars(f, data = train)\nX_train &lt;- predict(dummies, newdata = train)\nX_test &lt;- predict(dummies, newdata = test)\n\npreProc &lt;- preProcess(X_train, method = c(\"center\", \"scale\"))\nX_train_scaled &lt;- predict(preProc, X_train)\nX_test_scaled &lt;- predict(preProc, X_test)\n\nk_values &lt;- 1:50\nknn_reg_results &lt;-tibble(\n  K = k_values, \n  Test_RMSE = map_dbl(k_values, function(k){\n    fit &lt;- knn.reg(train = X_train_scaled, test = X_test_scaled, y = train$bmi, k = k)\n    sqrt(mean((test$bmi - fit$pred)^2))\n  })\n)\n\nbest_knn_reg &lt;- knn_reg_results %&gt;% slice_min(Test_RMSE, n = 1)\nbest_knn_reg %&gt;%\n  mutate(Test_RMSE = round(Test_RMSE, 3)) %&gt;%\n  kable(col.names = c(\"Best K\", \"Test RMSE\"))\n\n\n\n\n\nBest K\nTest RMSE\n\n\n\n\n6\n3.634\n\n\n\n\n\nShow code\nggplot(knn_reg_results, aes(x = K, y = Test_RMSE)) + \n  geom_line(color = \"#89CFF0\", linewidth = 1) + \n  geom_point(color = \"#89CFF0\") + \n  geom_point(data = best_knn_reg, color = \"#F4A6C0\", size = 3.5) + \n  labs(\n    title = \"KNN Regression: Test RMSE vs K\", \n    subtitle = paste0(\"Best K =\", best_knn_reg$K, \"(Test RMSE =\", round(best_knn_reg$Test_RMSE, 3), \")\"),\n    x = \"K (Number of neighbours\",\n    y = \"Test RMSE (BMI)\"\n  ) + \n  theme_minimal()"
+    "text": "KNN\n\n\nShow code\ndummies &lt;- dummyVars(f, data = train)\nX_train &lt;- predict(dummies, newdata = train)\nX_test &lt;- predict(dummies, newdata = test)\n\npreProc &lt;- preProcess(X_train, method = c(\"center\", \"scale\"))\nX_train_scaled &lt;- predict(preProc, X_train)\nX_test_scaled &lt;- predict(preProc, X_test)\n\nk_values &lt;- 1:50\nknn_reg_results &lt;-tibble(\n  K = k_values, \n  Test_RMSE = map_dbl(k_values, function(k){\n    fit &lt;- knn.reg(train = X_train_scaled, test = X_test_scaled, y = train$bmi, k = k)\n    sqrt(mean((test$bmi - fit$pred)^2))\n  })\n)\n\nbest_knn_reg &lt;- knn_reg_results %&gt;% slice_min(Test_RMSE, n = 1)\nbest_knn_reg %&gt;%\n  mutate(Test_RMSE = round(Test_RMSE, 3)) %&gt;%\n  kable(col.names = c(\"Best K\", \"Test RMSE\"))\n\n\n\n\n\nBest K\nTest RMSE\n\n\n\n\n6\n3.616\n\n\n\n\n\nShow code\nggplot(knn_reg_results, aes(x = K, y = Test_RMSE)) + \n  geom_line(color = \"#89CFF0\", linewidth = 1) + \n  geom_point(color = \"#89CFF0\") + \n  geom_point(data = best_knn_reg, color = \"#F4A6C0\", size = 3.5) + \n  labs(\n    title = \"KNN Regression: Test RMSE vs K\", \n    subtitle = paste0(\"Best K =\", best_knn_reg$K, \"(Test RMSE =\", round(best_knn_reg$Test_RMSE, 3), \")\"),\n    x = \"K (Number of neighbours\",\n    y = \"Test RMSE (BMI)\"\n  ) + \n  theme_minimal()"
   },
   {
     "objectID": "regression.html#comparison",
     "href": "regression.html#comparison",
     "title": "Regression",
     "section": "Comparison",
-    "text": "Comparison\nAfter dummy encoding the predictors from f and standardizing features using only the training set, we evaluated KNN regression across K=1, …, 50 on the test set. Test RMSE reaches its minimum at K = 6 with a test RMSE of 3,616 BMI units.\n\nSmall K: predictors rely on on very few neighbors, leading to higher variance and a higher test error (around 4,2 at K=1)\nOptimal K (6): Balances flexibility and stability, achieving the lowest test error.\nLarge K: Averaging over too many neighbors smooths out local patterns, increasing bias and pushing test RMSE upward towards 4,5.\n\nKNN regression achieves a lower error on the test set, suggesting non-linear relationships that neighborhood averaging captures well but regular linear regression does not.\n\n\nShow code\npred_base  &lt;- predict(lm_base, newdata = test)\npred_inter &lt;- predict(lm_inter, newdata = test)\n\nmse_base   &lt;- mean((test$bmi - pred_base)^2)\nrmse_base  &lt;- sqrt(mse_base)\n\nmse_inter  &lt;- mean((test$bmi - pred_inter)^2)\nrmse_inter &lt;- sqrt(mse_inter)\n\ncomparison_tbl &lt;- tibble(\n  Model = c(\n    \"Linear Regression (Baseline)\",\n    \"Linear Regression (+ age:family_history)\",\n    paste0(\"KNN Regression (K = \", best_knn_reg$K, \")\")\n  ),\n  Test_MSE = c(mse_base, mse_inter, best_knn_reg$Test_RMSE^2),\n  Test_RMSE = c(rmse_base, rmse_inter, best_knn_reg$Test_RMSE)\n)\n\ncomparison_tbl %&gt;%\n  mutate(across(where(is.numeric), ~ round(.x, 3))) %&gt;%\n  kable(col.names = c(\"Model\", \"Test MSE\", \"Test RMSE\"))\n\n\n\n\n\nModel\nTest MSE\nTest RMSE\n\n\n\n\nLinear Regression (Baseline)\n36.444\n6.037\n\n\nLinear Regression (+ age:family_history)\n36.358\n6.030\n\n\nKNN Regression (K = 6)\n13.206\n3.634"
+    "text": "Comparison\nAfter dummy encoding the predictors from f and standardizing features using only the training set, we evaluated KNN regression across K=1, …, 50 on the test set. Test RMSE reaches its minimum at K = 6 with a test RMSE of 3,616 BMI units.\n\nSmall K: predictors rely on on very few neighbors, leading to higher variance and a higher test error (around 4,2 at K=1)\nOptimal K (6): Balances flexibility and stability, achieving the lowest test error.\nLarge K: Averaging over too many neighbors smooths out local patterns, increasing bias and pushing test RMSE upward towards 4,5.\n\nKNN regression achieves a lower error on the test set, suggesting non-linear relationships that neighborhood averaging captures well but regular linear regression does not.\n\n\nShow code\npred_base  &lt;- predict(lm_base, newdata = test)\npred_inter &lt;- predict(lm_inter, newdata = test)\n\nmse_base   &lt;- mean((test$bmi - pred_base)^2)\nrmse_base  &lt;- sqrt(mse_base)\n\nmse_inter  &lt;- mean((test$bmi - pred_inter)^2)\nrmse_inter &lt;- sqrt(mse_inter)\n\ncomparison_tbl &lt;- tibble(\n  Model = c(\n    \"Linear Regression (Baseline)\",\n    \"Linear Regression (+ age:family_history)\",\n    paste0(\"KNN Regression (K = \", best_knn_reg$K, \")\")\n  ),\n  Test_MSE = c(mse_base, mse_inter, best_knn_reg$Test_RMSE^2),\n  Test_RMSE = c(rmse_base, rmse_inter, best_knn_reg$Test_RMSE)\n)\n\ncomparison_tbl %&gt;%\n  mutate(across(where(is.numeric), ~ round(.x, 3))) %&gt;%\n  kable(col.names = c(\"Model\", \"Test MSE\", \"Test RMSE\"))\n\n\n\n\n\nModel\nTest MSE\nTest RMSE\n\n\n\n\nLinear Regression (Baseline)\n36.444\n6.037\n\n\nLinear Regression (+ age:family_history)\n36.358\n6.030\n\n\nKNN Regression (K = 6)\n13.073\n3.616"
   }
 ]

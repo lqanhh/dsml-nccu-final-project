@@ -137,7 +137,7 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#answer" id="toc-answer" class="nav-link active" data-scroll-target="#answer">Answer</a></li>
   <li><a href="#model-comparison" id="toc-model-comparison" class="nav-link" data-scroll-target="#model-comparison">Model comparison</a></li>
-  <li><a href="#robustness-check-real-data-only" id="toc-robustness-check-real-data-only" class="nav-link" data-scroll-target="#robustness-check-real-data-only">Robustness check: real data only</a></li>
+  <li><a href="#checking-the-result-on-real-data-only" id="toc-checking-the-result-on-real-data-only" class="nav-link" data-scroll-target="#checking-the-result-on-real-data-only">Checking the result on real data only</a></li>
   <li><a href="#main-findings" id="toc-main-findings" class="nav-link" data-scroll-target="#main-findings">Main findings</a></li>
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
   </ul>
@@ -167,7 +167,7 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="answer" class="level2">
 <h2 class="anchored" data-anchor-id="answer">Answer</h2>
-<p>Habits alone predict obesity fairly well (AUC 0.84–0.90), without height or weight.</p>
+<p>Habits help predict obesity: AUC 0.84–0.90 on the full data, but only 0.67 on real data. Our choice: <strong>logistic regression</strong>, the most robust and easiest to interpret.</p>
 </section>
 <section id="model-comparison" class="level2">
 <h2 class="anchored" data-anchor-id="model-comparison">Model comparison</h2>
@@ -181,7 +181,7 @@ ul.task-list li input[type="checkbox"] {
 <tbody>
 <tr class="odd">
 <td>Linear regression</td>
-<td>[to fill in]</td>
+<td>6.04</td>
 </tr>
 <tr class="even">
 <td>KNN (K = 6)</td>
@@ -226,8 +226,8 @@ ul.task-list li input[type="checkbox"] {
 </tbody>
 </table>
 </section>
-<section id="robustness-check-real-data-only" class="level2">
-<h2 class="anchored" data-anchor-id="robustness-check-real-data-only">Robustness check: real data only</h2>
+<section id="checking-the-result-on-real-data-only" class="level2">
+<h2 class="anchored" data-anchor-id="checking-the-result-on-real-data-only">Checking the result on real data only</h2>
 <p>Real survey answers are whole numbers, while SMOTE rows have decimals. This lets us separate the real people (about a quarter of the data). We compared the models again, averaged over 50 random 70/30 splits:</p>
 <table class="caption-top table">
 <thead>

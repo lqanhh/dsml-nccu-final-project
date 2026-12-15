@@ -4,14 +4,14 @@ title: "Conclusion"
 
 ## Answer
 
-Habits alone predict obesity fairly well (AUC 0.84–0.90), without height or weight.
+Habits help predict obesity: AUC 0.84–0.90 on the full data, but only 0.67 on real data. Our choice: **logistic regression**, the most robust and easiest to interpret.
 
 ## Model comparison
 
-| Regression (BMI)  | Test RMSE      |
-|-------------------|----------------|
-| Linear regression | \[to fill in\] |
-| KNN (K = 6)       | 3.62           |
+| Regression (BMI)  | Test RMSE |
+|-------------------|-----------|
+| Linear regression | 6.04      |
+| KNN (K = 6)       | 3.62      |
 
 | Classification (test set) | Error rate | AUC       |
 |---------------------------|------------|-----------|
@@ -21,7 +21,7 @@ Habits alone predict obesity fairly well (AUC 0.84–0.90), without height or we
 | Naive Bayes               | 0.223      | 0.859     |
 | KNN (K = 1)               | **0.102**  | 0.843     |
 
-## Robustness check: real data only
+## Checking the result on real data only
 
 Real survey answers are whole numbers, while SMOTE rows have decimals. This lets us separate the real people (about a quarter of the data). We compared the models again, averaged over 50 random 70/30 splits:
 
